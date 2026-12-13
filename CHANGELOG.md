@@ -5,6 +5,22 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
 
 ## [Unreleased]
 
+### Changed
+
+- `baseConfig()` / `defineE2EConfig()`: on CI with Playwright 1.66 or later, only infrastructure
+  failures are retried (`INFRA_RETRY_PATTERNS`, up to 3 times, `retryStrategy: 'deferred'`), and
+  `failOnFlakyTests` is off, so a pass on an infrastructure retry is green and reported as flaky.
+  An assertion failure or a timeout is red at once (it was retried once and the run failed on a
+  flake). Playwright older than 1.66 keeps the old policy (one retry, `failOnFlakyTests`). Set
+  `infraRetries: false` to keep the old policy on 1.66+. Local runs do not retry, as before.
+- Dev dependency `@playwright/test` is 1.66. The peer range `>=1.50.0` and `engines.node >=20`
+  do not change; Playwright 1.65+ no longer tests on Node 20.
+
+### Added
+
+- Options `infraRetries` and `extraInfraRetryPatterns`, and the export `INFRA_RETRY_PATTERNS`.
+- Self-test of the retry policy (`e2e/self-tests/react/retries.test.ts`).
+
 ## [0.4.0] - 2026-11-27
 
 Additive at run time: apps that do not import `playwright-e2e-kit/lightpanda` or use

@@ -322,7 +322,7 @@ describe('composeConfig', () => {
     const u = use(composeConfig({ use: { testIdAttribute: 'data-qa' } }, { appReady: hook, ci: true }))
     expect(u.testIdAttribute).toBe('data-qa')
     expect(await resolveOption(u.appReady)).toBe(hook)
-    expect(composeConfig({}, { ci: true }).retries).toBe(1)
+    expect(composeConfig({}, { ci: true, playwrightVersion: '1.65.0' }).retries).toBe(1)
   })
 
   it('does not change the kit defaults for other apps', () => {

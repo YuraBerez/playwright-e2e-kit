@@ -2,8 +2,22 @@
 
 ## Flakes
 
-- **Local:** no retries. **CI** (`CI` is set): one retry and `failOnFlakyTests`, so a test that
-  passes only on retry still makes the run red, but the report shows it as *flaky*.
+- **Local:** no retries.
+- **CI** (`CI` is set), Playwright 1.66 or later: only an *infrastructure* failure is retried, up
+  to 3 times (`retryStrategy: 'deferred'`). The test error message must match one of
+  `INFRA_RETRY_PATTERNS`: `Target crashed`, `Page crashed`,
+  `Target page, context or browser has been closed`, `worker process exited unexpectedly`,
+  `Browser closed`, `net::ERR_NETWORK_CHANGED`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`.
+  An assertion failure or a timeout gets no retry and is red at once. `failOnFlakyTests` is off
+  in this mode: a test that passes on an infrastructure retry is green, and the report still shows
+  it as *flaky*. A host adds patterns with `extraInfraRetryPatterns`, changes the count with
+  `infraRetries`, or sets `infraRetries: false` for the older policy below.
+- **CI**, Playwright older than 1.66 (the kit runs on `>=1.50`; it reads the installed version):
+  one retry of any failure and `failOnFlakyTests`, so a test that passes only on retry makes the
+  run red, but the report shows it as *flaky*.
+- A host `retries`, `retryStrategy` or `failOnFlakyTests` in `defineE2EConfig()` replaces the kit value.
+- Playwright matches the pattern against the whole error message, with the code frame. Keep
+  pattern text out of nearby test code.
 - **Quarantine:** when a test is unstable and the fix is not immediate, tag it `@quarantine` and
   link an **open issue** in a comment above it. `quarantineGrepInvert()` excludes these tests
   unless `E2E_QUARANTINE=include`. Remove the tag when you close the issue.
