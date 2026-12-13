@@ -32,6 +32,8 @@ describe('kit boundaries', () => {
       for (const spec of specs(file)) {
         // Node built-ins: only lightpanda/ (it starts a process); the browser-side code must not need them.
         if (spec.startsWith('node:') && folder(file) === 'lightpanda') continue
+        // core/config.ts runs in the Node config process only: it reads the installed Playwright version.
+        if (spec === 'node:module' && file === 'core/config.ts') continue
         if (!spec.startsWith('.') && !ALLOWED.has(spec)) offenders.push(`${file}: ${spec}`)
         if (spec.startsWith('.') && !files.includes(resolve(file, spec))) offenders.push(`${file}: ${spec} (not a src module)`)
       }

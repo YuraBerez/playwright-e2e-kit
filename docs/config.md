@@ -16,9 +16,20 @@ export default defineE2EConfig({
 ```
 
 `baseConfig()` defaults: Playwright collects only `specs/**/*.spec.ts` and `self-tests/**/*.test.ts`
-and ignores `__tests__/`; fully parallel; `test.only` fails in CI; trace kept on failure; timezone
+and ignores `__tests__/`; fully parallel; `test.only` fails in CI; retries (see
+[Flakes](conventions.md#flakes)); trace kept on failure; timezone
 `UTC` and locale `en-US` pinned. Top-level keys of the app config replace the defaults; `use` is
 merged key by key.
+
+Retry options of `defineE2EConfig(config, options)` (CI only; local runs never retry):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `infraRetries` | `3` | Maximum retries of an infrastructure failure (Playwright 1.66+). `false` or `0`: retry any failure once and fail on a flaky test, as on Playwright before 1.66. |
+| `extraInfraRetryPatterns` | `[]` | Regular expressions added to `INFRA_RETRY_PATTERNS`, matched against the error message. `NETWORK_RETRY_PATTERNS` (`Browser closed`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`) is an opt-in set for this option. |
+
+Node: Playwright 1.65 and later no longer test on Node 20. The kit keeps `engines.node >=20`, but
+use Node 22 or later with Playwright 1.65+.
 
 ## App-ready hook
 

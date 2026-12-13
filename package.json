@@ -1,6 +1,6 @@
 {
   "name": "playwright-e2e-kit",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Project-agnostic Playwright e2e kit: layered screens, steps and specs, boxed test.step phases, a browser error guard, an axe accessibility step, data-layer cleanup and ESLint layer rules.",
   "license": "MIT",
   "type": "module",
@@ -77,7 +77,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "~1.66.0",
     "@types/node": "^24.13.4",
     "@vitest/coverage-v8": "^4.1.11",
     "eslint": "^10.10.0",

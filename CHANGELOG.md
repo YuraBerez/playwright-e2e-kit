@@ -5,6 +5,35 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+### Breaking
+
+- CI behavior with Playwright 1.66 or later changes without a config edit. `baseConfig()` /
+  `defineE2EConfig()` no longer retry every failure once. They retry only a browser or worker
+  crash (`INFRA_RETRY_PATTERNS`), up to 3 times, with `retryStrategy: 'deferred'`. Two results
+  differ from 0.x:
+  - A test that passes only on an infrastructure retry is now green (reported as flaky), because
+    `failOnFlakyTests` is off. Before, the run was red.
+  - A flaky assertion failure or timeout gets no retry and is red at once. Before, it got one retry.
+  A host that gates merges on the old result must set `infraRetries: false`. That keeps the old
+  policy on 1.66+: one retry of any failure and `failOnFlakyTests`. Playwright older than 1.66 and
+  local runs (no retries) do not change.
+
+### Changed
+
+- Dev dependency `@playwright/test` is 1.66. The peer range `>=1.50.0` and `engines.node >=20`
+  do not change; Playwright 1.65+ no longer tests on Node 20.
+
+### Added
+
+- Options `infraRetries` and `extraInfraRetryPatterns`, and the exports `INFRA_RETRY_PATTERNS`
+  (`Target crashed`, `Page crashed`, `Target page, context or browser has been closed`,
+  `worker process exited unexpectedly`, `net::ERR_NETWORK_CHANGED`) and `NETWORK_RETRY_PATTERNS`
+  (`Browser closed`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`). The second set is opt-in with
+  `extraInfraRetryPatterns`, because the app under test can cause those errors.
+- Self-test of the retry policy (`e2e/self-tests/react/retries.test.ts`).
+
 ## [0.4.0] - 2026-11-27
 
 Additive at run time: apps that do not import `playwright-e2e-kit/lightpanda` or use
