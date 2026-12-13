@@ -26,7 +26,7 @@ Retry options of `defineE2EConfig(config, options)` (CI only; local runs never r
 | Option | Default | Meaning |
 |---|---|---|
 | `infraRetries` | `3` | Maximum retries of an infrastructure failure (Playwright 1.66+). `false` or `0`: retry any failure once and fail on a flaky test, as on Playwright before 1.66. |
-| `extraInfraRetryPatterns` | `[]` | Regular expressions added to `INFRA_RETRY_PATTERNS`, matched against the error message. |
+| `extraInfraRetryPatterns` | `[]` | Regular expressions added to `INFRA_RETRY_PATTERNS`, matched against the error message. `NETWORK_RETRY_PATTERNS` (`Browser closed`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`) is an opt-in set for this option. |
 
 Node: Playwright 1.65 and later no longer test on Node 20. The kit keeps `engines.node >=20`, but
 use Node 22 or later with Playwright 1.65+.

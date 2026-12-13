@@ -3,16 +3,25 @@ import { defineConfig } from '@playwright/test';
 import { appReadyOption } from './app-ready.js';
 import { deterministicUse } from './determinism.js';
 /**
- * Error messages of infrastructure failures: a crashed browser or worker, a closed browser, a
- * dropped network connection. A test that fails with one of them is retried on CI (Playwright 1.66+).
+ * Error messages of browser and worker crashes. A test that fails with one of them is retried on CI
+ * (Playwright 1.66+). The app under test cannot cause these failures, so a retry does not hide an
+ * app bug.
  */
 export const INFRA_RETRY_PATTERNS = [
     /Target crashed/,
     /Page crashed/,
     /Target page, context or browser has been closed/,
     /worker process exited unexpectedly/,
-    /Browser closed/,
     /net::ERR_NETWORK_CHANGED/,
+];
+/**
+ * Opt-in patterns for dropped connections. They are not in the defaults, because the app under test
+ * or its backend can cause them (for example a server that resets connections under load), and a
+ * retry then turns a real bug into a green run. Add them with
+ * `extraInfraRetryPatterns: NETWORK_RETRY_PATTERNS`.
+ */
+export const NETWORK_RETRY_PATTERNS = [
+    /Browser closed/,
     /net::ERR_CONNECTION_RESET/,
     /ECONNRESET/,
 ];

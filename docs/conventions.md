@@ -7,7 +7,10 @@
   to 3 times (`retryStrategy: 'deferred'`). The test error message must match one of
   `INFRA_RETRY_PATTERNS`: `Target crashed`, `Page crashed`,
   `Target page, context or browser has been closed`, `worker process exited unexpectedly`,
-  `Browser closed`, `net::ERR_NETWORK_CHANGED`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`.
+  `net::ERR_NETWORK_CHANGED`. These are browser and worker crashes. Dropped connections
+  (`Browser closed`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`) are not in the defaults: the app
+  under test or its backend can cause them, and a retry would hide a real server bug as a flaky
+  pass. Opt in with `extraInfraRetryPatterns: NETWORK_RETRY_PATTERNS`.
   An assertion failure or a timeout gets no retry and is red at once. `failOnFlakyTests` is off
   in this mode: a test that passes on an infrastructure retry is green, and the report still shows
   it as *flaky*. A host adds patterns with `extraInfraRetryPatterns`, changes the count with

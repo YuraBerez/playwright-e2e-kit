@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { baseConfig, defineE2EConfig, INFRA_RETRY_PATTERNS, quarantineGrepInvert } from '../src/core/config.js'
+import { baseConfig, defineE2EConfig, INFRA_RETRY_PATTERNS, NETWORK_RETRY_PATTERNS, quarantineGrepInvert } from '../src/core/config.js'
 import { DEFAULT_LOCALE, DEFAULT_TIMEZONE, deterministicUse } from '../src/core/determinism.js'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -83,16 +83,28 @@ describe('retry policy', () => {
       'locator.click: Target page, context or browser has been closed',
       'Error: worker process exited unexpectedly (code=null, signal=SIGKILL)',
       'page.goto: net::ERR_NETWORK_CHANGED at https://x.test/',
-      'page.goto: net::ERR_CONNECTION_RESET at https://x.test/',
-      'read ECONNRESET',
-      'browserContext.newPage: Browser closed',
     ]) expect(retried(message), message).toBe(true)
     for (const message of [
       'Error: expect(locator).toBeVisible() failed',
       'Test timeout of 30000ms exceeded.',
       'locator.click: Timeout 5000ms exceeded.',
       'page.goto: net::ERR_CONNECTION_REFUSED at https://x.test/',
+      'page.goto: net::ERR_CONNECTION_RESET at https://x.test/',
+      'read ECONNRESET',
+      'browserContext.newPage: Browser closed',
     ]) expect(retried(message), message).toBe(false)
+  })
+
+  it('NETWORK_RETRY_PATTERNS is opt-in through extraInfraRetryPatterns', () => {
+    const retried = (message: string) =>
+      infra(baseConfig({ ...ci, extraInfraRetryPatterns: [...NETWORK_RETRY_PATTERNS] }).retries).some((r) => r.condition.test(message))
+    for (const message of [
+      'page.goto: net::ERR_CONNECTION_RESET at https://x.test/',
+      'read ECONNRESET',
+      'browserContext.newPage: Browser closed',
+      'page.goto: Target crashed',
+    ]) expect(retried(message), message).toBe(true)
+    expect(retried('Error: expect(locator).toBeVisible() failed')).toBe(false)
   })
 
   it('later 1.x versions and 2.x keep the mode, 1.65 and unknown versions do not', () => {

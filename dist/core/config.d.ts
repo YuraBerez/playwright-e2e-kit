@@ -27,10 +27,18 @@ export interface E2EConfigOptions {
     playwrightVersion?: string;
 }
 /**
- * Error messages of infrastructure failures: a crashed browser or worker, a closed browser, a
- * dropped network connection. A test that fails with one of them is retried on CI (Playwright 1.66+).
+ * Error messages of browser and worker crashes. A test that fails with one of them is retried on CI
+ * (Playwright 1.66+). The app under test cannot cause these failures, so a retry does not hide an
+ * app bug.
  */
 export declare const INFRA_RETRY_PATTERNS: readonly RegExp[];
+/**
+ * Opt-in patterns for dropped connections. They are not in the defaults, because the app under test
+ * or its backend can cause them (for example a server that resets connections under load), and a
+ * retry then turns a real bug into a green run. Add them with
+ * `extraInfraRetryPatterns: NETWORK_RETRY_PATTERNS`.
+ */
+export declare const NETWORK_RETRY_PATTERNS: readonly RegExp[];
 /**
  * The `grepInvert` that excludes quarantined tests, or `[]` when they are included. Add it to the
  * `grepInvert` of each project.
