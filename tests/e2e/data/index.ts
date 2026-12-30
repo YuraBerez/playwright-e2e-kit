@@ -1,4 +1,4 @@
-import type { ResourceFactory } from 'playwright-e2e-kit'
+import type { ResourceFactory } from '@yuraberez/playwright-e2e-kit'
 
 /**
  * Stand-in for a back-door test-data API: an in-memory store per worker. The `dataLeakCheck`

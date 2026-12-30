@@ -2,8 +2,8 @@
 // A stub makes addEventListener throw before the kit scripts run; an unguarded control script
 // proves that the stub really produces a page error.
 import { expect, test } from '@playwright/test'
-import { ErrorGuard } from 'playwright-e2e-kit'
-import { FLUTTER_FIRST_FRAME_FLAG, installFlutterFirstFrameListener } from 'playwright-e2e-kit/flutter'
+import { ErrorGuard } from '@yuraberez/playwright-e2e-kit'
+import { FLUTTER_FIRST_FRAME_FLAG, installFlutterFirstFrameListener } from '@yuraberez/playwright-e2e-kit/flutter'
 
 const THROWING_API = `EventTarget.prototype.addEventListener = function () { throw new Error('stub: API throws here') }`
 

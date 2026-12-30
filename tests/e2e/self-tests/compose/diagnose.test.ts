@@ -1,6 +1,6 @@
 // Self-test (raw page, not a spec): diagnoseCompose on the fixture app and on pages shaped like a
 // Compose viewport, and the errors of composeReady.
-import { COMPOSE_DIAGNOSIS_ATTACHMENT, composeReady, diagnoseCompose } from 'playwright-e2e-kit/compose'
+import { COMPOSE_DIAGNOSIS_ATTACHMENT, composeReady, diagnoseCompose } from '@yuraberez/playwright-e2e-kit/compose'
 import { composeAppTest as test, expect } from '../../fixtures/index.js'
 
 // A page shaped like a Compose viewport (canvas and #cmp_a11y_root in an open shadow root), for the

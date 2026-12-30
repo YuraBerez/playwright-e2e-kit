@@ -1,5 +1,5 @@
 // screens/form.screen.ts
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 
 export class FormScreen extends ComposeScreen {
   readonly path = '/'

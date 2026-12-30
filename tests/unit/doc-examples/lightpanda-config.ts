@@ -1,7 +1,7 @@
 // playwright.config.ts
 import { devices } from '@playwright/test'
-import { defineE2EConfig } from 'playwright-e2e-kit/config'
-import { lightpandaProjects, selectEngine } from 'playwright-e2e-kit/lightpanda'
+import { defineE2EConfig } from '@yuraberez/playwright-e2e-kit/config'
+import { lightpandaProjects, selectEngine } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 export default defineE2EConfig({
   testDir: './e2e',

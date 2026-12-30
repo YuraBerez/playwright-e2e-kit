@@ -8,3 +8,6 @@ coverage/
 test-results/
 playwright-report/
 tests/apps/*/dist/
+
+# Built by `npm run build` (also on `npm ci`, through `prepare`); published to npm, not committed.
+dist/

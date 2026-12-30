@@ -38,7 +38,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  // The kit's own e2e suite follows the layer rules that it gives to apps. They come from dist/,
-  // which check:dist keeps equal to the sources.
+  // The kit's own e2e suite follows the layer rules that it gives to apps. They come from dist/
+  // (built by `npm ci` through the prepare script, and by `npm run build`).
   ...e2eLayerRules({ root: 'tests/e2e', name: 'kit-e2e' }),
 )

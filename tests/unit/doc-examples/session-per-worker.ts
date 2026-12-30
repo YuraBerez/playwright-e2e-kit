@@ -1,6 +1,6 @@
 // fixtures/session.ts
 import { mergeTests } from '@playwright/test'
-import { sessionPerWorkerTest, workerResourceTest } from 'playwright-e2e-kit'
+import { sessionPerWorkerTest, workerResourceTest } from '@yuraberez/playwright-e2e-kit'
 
 interface Account {
   email: string

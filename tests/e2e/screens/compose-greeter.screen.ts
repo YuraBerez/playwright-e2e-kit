@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 import type { Greeter } from './greeter.screen.js'
 
 /**

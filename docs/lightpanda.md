@@ -1,6 +1,6 @@
 # Lightpanda
 
-`playwright-e2e-kit/lightpanda` runs a part of the suite in
+`@yuraberez/playwright-e2e-kit/lightpanda` runs a part of the suite in
 [Lightpanda](https://lightpanda.io), a headless browser without layout and paint. Lightpanda
 starts faster and uses less memory than Chromium. Playwright controls it through CDP
 (`chromium.connectOverCDP`), so screens, steps and specs do not change.
@@ -39,8 +39,8 @@ nightly build, so do not use it in CI.
 ```ts
 // playwright.config.ts
 import { devices } from '@playwright/test'
-import { defineE2EConfig } from 'playwright-e2e-kit/config'
-import { lightpandaProjects, selectEngine } from 'playwright-e2e-kit/lightpanda'
+import { defineE2EConfig } from '@yuraberez/playwright-e2e-kit/config'
+import { lightpandaProjects, selectEngine } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 export default defineE2EConfig({
   testDir: './e2e',
@@ -78,8 +78,8 @@ the suite:
 ```ts
 // e2e/fixtures/app.ts
 import { expect, mergeTests } from '@playwright/test'
-import { errorGuardTest } from 'playwright-e2e-kit'
-import { lightpandaTest } from 'playwright-e2e-kit/lightpanda'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 export const test = mergeTests(lightpandaTest(), errorGuardTest())
 

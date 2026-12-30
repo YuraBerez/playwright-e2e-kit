@@ -1,6 +1,6 @@
 // steps/session.steps.ts
 import type { Page } from '@playwright/test'
-import { BaseSteps, networkFault } from 'playwright-e2e-kit'
+import { BaseSteps, networkFault } from '@yuraberez/playwright-e2e-kit'
 
 export class SessionSteps extends BaseSteps {
   constructor(private readonly page: Page) {

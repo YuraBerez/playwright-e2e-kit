@@ -1,6 +1,6 @@
 // screens/checkout.screen.ts
 import { expect } from '@playwright/test'
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 
 export class CheckoutScreen extends ComposeScreen {
   readonly path = '/checkout'

@@ -1,6 +1,6 @@
-# Flutter web (`playwright-e2e-kit/flutter`)
+# Flutter web (`@yuraberez/playwright-e2e-kit/flutter`)
 
-Opt-in. An app that does not import `playwright-e2e-kit/flutter` sees no change: the default
+Opt-in. An app that does not import `@yuraberez/playwright-e2e-kit/flutter` sees no change: the default
 `testIdAttribute` stays `data-testid`, and `BaseScreen` adds no wait. The main entry point never
 imports the Flutter modules (a test checks it). See the [framework matrix](framework-matrix.md) for
 what is on by default.
@@ -22,14 +22,14 @@ a suite: app setup, config and fixtures, locators, waits, screens, then limits.
 
 ```ts
 // playwright.config.ts
-import { flutterConfig } from 'playwright-e2e-kit/flutter'
+import { flutterConfig } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export default flutterConfig({ testDir: './e2e', use: { baseURL: 'http://localhost:8080' } })
 
 // fixtures/app.ts
 import { mergeTests } from '@playwright/test'
-import { errorGuardTest } from 'playwright-e2e-kit'
-import { flutterErrorAllowList, flutterTest } from 'playwright-e2e-kit/flutter'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { flutterErrorAllowList, flutterTest } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export const test = mergeTests(
   flutterTest, // instead of appReadyTest
@@ -89,7 +89,7 @@ a locator or an `expect`.
 
 ```ts
 // screens/list.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class ListScreen extends FlutterScreen {
   readonly path = '/#/list'
@@ -133,7 +133,7 @@ has it as a protected method.
 ```ts
 // steps/a11y.steps.ts
 import type { Page } from '@playwright/test'
-import { A11ySteps, type A11yExclusion } from 'playwright-e2e-kit/a11y'
+import { A11ySteps, type A11yExclusion } from '@yuraberez/playwright-e2e-kit/a11y'
 
 const exclusions: A11yExclusion[] = [
   {
@@ -178,7 +178,7 @@ node that wraps it (`getByTestId(…)`); the kit finds the `<input>` inside.
 
 ```ts
 // screens/login.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class LoginScreen extends FlutterScreen {
   readonly path = '/#/login'

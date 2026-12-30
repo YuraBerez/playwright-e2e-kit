@@ -1,4 +1,4 @@
-// Entry point `playwright-e2e-kit/compose` (Compose Multiplatform web, wasmJs). Only re-exports:
+// Entry point `@yuraberez/playwright-e2e-kit/compose` (Compose Multiplatform web, wasmJs). Only re-exports:
 // the code lives in compose/. No other entry point imports this file (test/boundaries.test.ts).
 export { COMPOSE_TEST_ID_ATTRIBUTE, composeConfig } from './compose/config.js'
 export { composeTest } from './compose/fixture.js'

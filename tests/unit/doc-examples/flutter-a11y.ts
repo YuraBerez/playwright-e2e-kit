@@ -1,6 +1,6 @@
 // steps/a11y.steps.ts
 import type { Page } from '@playwright/test'
-import { A11ySteps, type A11yExclusion } from 'playwright-e2e-kit/a11y'
+import { A11ySteps, type A11yExclusion } from '@yuraberez/playwright-e2e-kit/a11y'
 
 const exclusions: A11yExclusion[] = [
   {

@@ -2,7 +2,7 @@
 // whole context, so `BaseScreen` waits for it on a page that the test opens itself and on a
 // popup, not only on the `page` fixture.
 import { expect } from '@playwright/test'
-import { appReadyTest, defineAppReady } from 'playwright-e2e-kit'
+import { appReadyTest, defineAppReady } from '@yuraberez/playwright-e2e-kit'
 import { WebGreeterScreen } from '../../screens/greeter.screen.js'
 
 const test = appReadyTest

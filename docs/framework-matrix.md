@@ -10,10 +10,10 @@ or option named in the cell).
 | Error-guard allow list | default: empty (`errorGuardTest({ allow })`) | same | same | same | `flutterErrorAllowList`, opt-in | default: empty | `composeErrorAllowList`, opt-in |
 | Accessibility (`A11ySteps`) | axe on the DOM; exclusions by `selector` | same | same | same | same engine; exclusions by `attribute` / `selectorPattern` on `flt-semantics` nodes; canvas content not audited | same as React (DOM) | same engine on the hidden `#cmp_a11y_root` tree; exclusions for the Compose-generated `aria-roles` / `aria-required-attr` / `aria-required-children` violations; canvas content not audited |
 | Scrolling | Playwright auto-scroll | same | same | same | `scrollUntilVisible` (virtualised lists, wheel based), opt-in | Playwright auto-scroll | `scrollUntilVisible` (lazy lists, `y` / `x` axis, wheel or touch drag, end detection), opt-in |
-| Entry point | `playwright-e2e-kit` | `playwright-e2e-kit` | `playwright-e2e-kit` | `playwright-e2e-kit` | `playwright-e2e-kit/flutter` | `playwright-e2e-kit` | `playwright-e2e-kit/compose` |
+| Entry point | `@yuraberez/playwright-e2e-kit` | `@yuraberez/playwright-e2e-kit` | `@yuraberez/playwright-e2e-kit` | `@yuraberez/playwright-e2e-kit` | `@yuraberez/playwright-e2e-kit/flutter` | `@yuraberez/playwright-e2e-kit` | `@yuraberez/playwright-e2e-kit/compose` |
 
 Kotlin/JS with Compose HTML renders real DOM, so it behaves like React. Compose Multiplatform for
-web (wasmJs) draws on a canvas like Flutter; it uses the opt-in `playwright-e2e-kit/compose` preset. Native iOS and Android
+web (wasmJs) draws on a canvas like Flutter; it uses the opt-in `@yuraberez/playwright-e2e-kit/compose` preset. Native iOS and Android
 apps are out of scope: Playwright drives only a browser.
 
 React, Vue and Angular apps have no default wait. Pass your own `AppReady` or the ready-made hook

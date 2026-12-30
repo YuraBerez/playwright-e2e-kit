@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { ComposeScreen, type ComposeScrollOptions } from 'playwright-e2e-kit/compose'
+import { ComposeScreen, type ComposeScrollOptions } from '@yuraberez/playwright-e2e-kit/compose'
 
 /**
  * The `/lists` page of the Compose fixture: a `LazyRow` of chips, a 200-item `LazyColumn` and a

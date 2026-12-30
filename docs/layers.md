@@ -45,7 +45,7 @@ once in the app:
 
 ```ts
 import type { Page } from '@playwright/test'
-import { BaseScreen as KitScreen } from 'playwright-e2e-kit'
+import { BaseScreen as KitScreen } from '@yuraberez/playwright-e2e-kit'
 
 export abstract class AppScreen extends KitScreen {
   constructor(page: Page, protected readonly t: Translate) {
@@ -69,7 +69,7 @@ page-object verb, not a step.
 - Navigation uses `<screen>.open()`, never `page.goto`.
 
 ```ts
-import { BaseSteps } from 'playwright-e2e-kit'
+import { BaseSteps } from '@yuraberez/playwright-e2e-kit'
 
 export class AuthSteps extends BaseSteps {
   constructor(private readonly pages: { login: LoginScreen; home: HomeScreen }) {

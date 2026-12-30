@@ -2,7 +2,7 @@
 // tests run only in `react-lightpanda`, in a real Lightpanda process; the untagged one only in
 // `react`, in Chromium. A `@critical` test fails in Lightpanda.
 import { expect } from '@playwright/test'
-import { lightpandaTest } from 'playwright-e2e-kit/lightpanda'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 const test = lightpandaTest()
 

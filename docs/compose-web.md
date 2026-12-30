@@ -1,11 +1,11 @@
-# Compose Multiplatform web (`playwright-e2e-kit/compose`)
+# Compose Multiplatform web (`@yuraberez/playwright-e2e-kit/compose`)
 
 Kotlin Multiplatform (KMP) web builds come in two kinds:
 
 - **Kotlin/JS with Compose HTML** renders real DOM elements. Use the default config, as for React:
   no entry point, no preset.
 - **Compose Multiplatform web (wasmJs)** draws on a `<canvas>`. Use the opt-in entry point
-  `playwright-e2e-kit/compose`. An app that does not import it sees no change: the default
+  `@yuraberez/playwright-e2e-kit/compose`. An app that does not import it sees no change: the default
   `testIdAttribute` stays `data-testid`, and `BaseScreen` adds no wait. No other entry point
   imports the Compose modules (a test checks it).
 
@@ -15,7 +15,7 @@ Native iOS / Android targets of a KMP app are out of scope: Playwright drives on
 
 ```ts
 // playwright.config.ts
-import { composeConfig } from 'playwright-e2e-kit/compose'
+import { composeConfig } from '@yuraberez/playwright-e2e-kit/compose'
 
 export default composeConfig({ testDir: './e2e', use: { baseURL: 'http://localhost:8080' } })
 ```
@@ -23,8 +23,8 @@ export default composeConfig({ testDir: './e2e', use: { baseURL: 'http://localho
 ```ts
 // fixtures/app.ts
 import { mergeTests } from '@playwright/test'
-import { errorGuardTest } from 'playwright-e2e-kit'
-import { composeErrorAllowList, composeTest } from 'playwright-e2e-kit/compose'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { composeErrorAllowList, composeTest } from '@yuraberez/playwright-e2e-kit/compose'
 
 export const test = mergeTests(
   composeTest, // instead of appReadyTest
@@ -34,7 +34,7 @@ export const test = mergeTests(
 
 ```ts
 // screens/form.screen.ts
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 
 export class FormScreen extends ComposeScreen {
   readonly path = '/'
@@ -82,7 +82,7 @@ export class FormScreen extends ComposeScreen {
 - **`scrollUntilVisible()`** of `ComposeScreen` / **`composeScrollUntilVisible(locator, options)`**
   scroll a lazy list on the `y` or `x` axis, with the wheel or a touch drag, and stop with an
   error at the end of the list. See "Lists and text fields". The exported `scrollUntilVisible(page,
-  locator, options)` is still the shared helper of `playwright-e2e-kit/flutter` (no change).
+  locator, options)` is still the shared helper of `@yuraberez/playwright-e2e-kit/flutter` (no change).
 - **`composeErrorAllowList`** has one entry: WebKit logs Skiko's `WEBGL_debug_renderer_info`
   probe as a console error. Chromium logs it as a warning.
 - **`diagnoseCompose(page)`** reads the tree and returns a `ComposeDiagnosis`: is there a canvas
@@ -97,7 +97,7 @@ export class FormScreen extends ComposeScreen {
 ```ts
 // screens/checkout.screen.ts
 import { expect } from '@playwright/test'
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 
 export class CheckoutScreen extends ComposeScreen {
   readonly path = '/checkout'
@@ -222,7 +222,7 @@ report) and find the symptom here.
 ```ts
 // e2e/self-tests/compose-diagnosis.test.ts
 import { expect, test } from '@playwright/test'
-import { diagnoseCompose } from 'playwright-e2e-kit/compose'
+import { diagnoseCompose } from '@yuraberez/playwright-e2e-kit/compose'
 
 test('the Compose tree has the test tags', async ({ page }) => {
   await page.goto('/')

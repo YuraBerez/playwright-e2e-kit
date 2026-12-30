@@ -4,7 +4,7 @@
 
 ```ts
 import { devices } from '@playwright/test'
-import { defineE2EConfig, quarantineGrepInvert } from 'playwright-e2e-kit/config'
+import { defineE2EConfig, quarantineGrepInvert } from '@yuraberez/playwright-e2e-kit/config'
 
 const quarantine = quarantineGrepInvert()
 
@@ -40,13 +40,13 @@ hook they do only `goto` / `reload`, so an app that sets nothing sees no change.
 ```ts
 // fixtures/app.ts
 import { mergeTests } from '@playwright/test'
-import { appReadyTest, errorGuardTest } from 'playwright-e2e-kit'
+import { appReadyTest, errorGuardTest } from '@yuraberez/playwright-e2e-kit'
 
 export const test = mergeTests(appReadyTest, errorGuardTest())
 
 // playwright.config.ts
-import { nuxtReady } from 'playwright-e2e-kit'
-import { defineE2EConfig } from 'playwright-e2e-kit/config'
+import { nuxtReady } from '@yuraberez/playwright-e2e-kit'
+import { defineE2EConfig } from '@yuraberez/playwright-e2e-kit/config'
 
 export default defineE2EConfig({ testDir: './e2e' }, { appReady: nuxtReady })
 ```

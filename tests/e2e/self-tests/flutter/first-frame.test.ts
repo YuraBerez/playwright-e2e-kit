@@ -1,6 +1,6 @@
 // Self-test (raw page, not a spec): `FlutterScreen.open()` waits for the first frame through the
 // listener of `flutterTest`, and the kit turns semantics on through the placeholder.
-import { FLUTTER_FIRST_FRAME_FLAG } from 'playwright-e2e-kit/flutter'
+import { FLUTTER_FIRST_FRAME_FLAG } from '@yuraberez/playwright-e2e-kit/flutter'
 import { expect, flutterAppTest as test } from '../../fixtures/index.js'
 import { FlutterGreeterScreen } from '../../screens/flutter-greeter.screen.js'
 

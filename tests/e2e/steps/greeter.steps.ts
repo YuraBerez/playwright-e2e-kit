@@ -1,4 +1,4 @@
-import { BaseSteps } from 'playwright-e2e-kit'
+import { BaseSteps } from '@yuraberez/playwright-e2e-kit'
 import type { Greeter } from '../screens/greeter.screen.js'
 
 /** Greeter flow, framework-agnostic: it only uses the `Greeter` verbs. */

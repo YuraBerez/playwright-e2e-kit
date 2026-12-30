@@ -2,7 +2,7 @@
 // browser gives a cross-origin fault and its headers to the app (CORS headers), and the error
 // guard does not fail on the expected faults.
 import { expect, type Page } from '@playwright/test'
-import { ErrorGuard, errorGuardTest, networkFault } from 'playwright-e2e-kit'
+import { ErrorGuard, errorGuardTest, networkFault } from '@yuraberez/playwright-e2e-kit'
 
 const test = errorGuardTest()
 

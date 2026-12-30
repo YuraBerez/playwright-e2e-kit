@@ -1,4 +1,4 @@
-// Entry point `playwright-e2e-kit/flutter`. Only re-exports: the code lives in flutter/.
+// Entry point `@yuraberez/playwright-e2e-kit/flutter`. Only re-exports: the code lives in flutter/.
 // The main entry point never imports this file (test/boundaries.test.ts).
 export { FLUTTER_TEST_ID_ATTRIBUTE, flutterConfig } from './flutter/config.js'
 export { flutterTest } from './flutter/fixture.js'

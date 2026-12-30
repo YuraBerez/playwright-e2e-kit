@@ -77,7 +77,7 @@ Use lookarounds with Unicode property escapes and the `u` flag instead. They mat
 in any language:
 
 ```ts
-import { escapeRegExp } from 'playwright-e2e-kit'
+import { escapeRegExp } from '@yuraberez/playwright-e2e-kit'
 
 /** Matches `text` only when no letter, digit or "_" (in any script) touches it. */
 export function wholeWord(text: string): RegExp {

@@ -2,11 +2,11 @@
 // Specs get everything from here: page objects, steps, the error guard and test data. They never
 // see `page` (the layer rules of e2eLayerRules() check it, also in this repository).
 import { mergeTests, test as base, type Page, type TestType } from '@playwright/test'
-import { appReadyTest, cleanupTest, errorGuardTest, resourceTest, type AllowedError, type CleanupRegistry, type ErrorGuard } from 'playwright-e2e-kit'
-import { A11ySteps, type A11yExclusion } from 'playwright-e2e-kit/a11y'
-import { composeErrorAllowList, composeTest } from 'playwright-e2e-kit/compose'
-import { flutterErrorAllowList, flutterTest } from 'playwright-e2e-kit/flutter'
-import { lightpandaTest } from 'playwright-e2e-kit/lightpanda'
+import { appReadyTest, cleanupTest, errorGuardTest, resourceTest, type AllowedError, type CleanupRegistry, type ErrorGuard } from '@yuraberez/playwright-e2e-kit'
+import { A11ySteps, type A11yExclusion } from '@yuraberez/playwright-e2e-kit/a11y'
+import { composeErrorAllowList, composeTest } from '@yuraberez/playwright-e2e-kit/compose'
+import { flutterErrorAllowList, flutterTest } from '@yuraberez/playwright-e2e-kit/flutter'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 import { recordFactory, store, type TestDataStore, type TestRecord } from '../data/index.js'
 import { ComposeFieldsScreen } from '../screens/compose-fields.screen.js'
 import { ComposeGreeterScreen } from '../screens/compose-greeter.screen.js'

@@ -36,7 +36,7 @@ jobs:
 
 ```ts
 // e2e/playwright.config.ts: the workflow serves the app, so no webServer here.
-import { composeConfig } from 'playwright-e2e-kit/compose'
+import { composeConfig } from '@yuraberez/playwright-e2e-kit/compose'
 
 export default composeConfig({ use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080/' } })
 ```

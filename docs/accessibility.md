@@ -1,6 +1,6 @@
 # Accessibility
 
-`new A11ySteps(page, { exclusions })` (from `playwright-e2e-kit/a11y`) gives
+`new A11ySteps(page, { exclusions })` (from `@yuraberez/playwright-e2e-kit/a11y`) gives
 `expectNoViolations()`. It audits the screen or state that the page shows now against WCAG 2.0/2.1
 **A and AA** rules, and fails with each violation: rule, impact, help URL and the nodes.
 

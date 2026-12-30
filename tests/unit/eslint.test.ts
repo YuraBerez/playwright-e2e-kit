@@ -81,7 +81,7 @@ describe('e2eLayerRules', () => {
     it('allow a FlutterScreen subclass: test ids plus the kit scroll helper, no raw mouse', () => {
       const file = 'e2e/screens/list.screen.ts'
       const code =
-        "import { FlutterScreen } from 'playwright-e2e-kit/flutter'\n" +
+        "import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'\n" +
         "class ListScreen extends FlutterScreen { async showRow() { await this.scrollUntilVisible(this.page.getByTestId('row'), { within: this.page.getByTestId('list') }) } }"
       expect(lint(file, code)).toEqual([])
       expect(lint(file, 'this.page.mouse.wheel(0, 100)')).toEqual([expect.stringMatching(/No page.mouse/)])

@@ -1,5 +1,5 @@
 # CI of the kit. GitHub-hosted runners only (public repository).
-# - gate: type-check, lint (ESLint, no-product-refs, dist matches the sources), unit tests.
+# - gate: type-check, lint (ESLint, no-product-refs), unit tests. `npm ci` builds dist/ (prepare).
 # - e2e: the real-browser self-tests against each fixture app (docs/development.md "Release checklist":
 #   every job must be green before a v* tag). The Compose fixture runs through the reusable
 #   workflow compose-e2e.yml that consumers use, so the kit tests its own template.
@@ -9,6 +9,9 @@
 # - playwright-latest: the unit tests (with the contract test of the Playwright internals that
 #   lightpandaTest() uses) and the React e2e run on the latest Playwright, not only on the pinned
 #   one: the peer range is open upwards.
+# - publish: on a v* tag only, after all jobs above are green: `npm publish` with trusted
+#   publishing (OIDC, no token; README "Release"). npm accepts it only from this file (ci.yml)
+#   and the environment `npm`, as set on npmjs.com.
 name: CI
 
 on:
@@ -185,3 +188,31 @@ jobs:
             tests/e2e/playwright-report/
             tests/e2e/test-results/
           retention-days: 7
+
+  publish:
+    name: publish to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [gate, e2e, e2e-lightpanda, e2e-compose, playwright-latest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # the OIDC token for trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1
+      - name: The tag is the version in package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} is not v${version} (package.json)"
+            exit 1
+          fi
+      - run: npm ci # also builds dist/ (prepare)
+      - run: npm publish

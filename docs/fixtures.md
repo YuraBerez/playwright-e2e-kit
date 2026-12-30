@@ -10,7 +10,7 @@ with the app's own fixtures (page objects, steps):
 
 ```ts
 import { mergeTests } from '@playwright/test'
-import { appReadyTest, cleanupTest, errorGuardTest, resourceTest } from 'playwright-e2e-kit'
+import { appReadyTest, cleanupTest, errorGuardTest, resourceTest } from '@yuraberez/playwright-e2e-kit'
 
 export const test = mergeTests(
   appReadyTest,
@@ -64,7 +64,7 @@ each test of that worker signed in:
 ```ts
 // fixtures/session.ts
 import { mergeTests } from '@playwright/test'
-import { sessionPerWorkerTest, workerResourceTest } from 'playwright-e2e-kit'
+import { sessionPerWorkerTest, workerResourceTest } from '@yuraberez/playwright-e2e-kit'
 
 interface Account {
   email: string

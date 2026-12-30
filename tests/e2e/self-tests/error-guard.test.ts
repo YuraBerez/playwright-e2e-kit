@@ -1,9 +1,9 @@
 // Self-test (raw page, not a spec): the error guard really fires in a real browser on every
 // fixture app. It watches its own context, so the auto guard of the test stays clean.
 import { expect, test } from '@playwright/test'
-import { ErrorGuard } from 'playwright-e2e-kit'
-import { composeErrorAllowList } from 'playwright-e2e-kit/compose'
-import { flutterErrorAllowList } from 'playwright-e2e-kit/flutter'
+import { ErrorGuard } from '@yuraberez/playwright-e2e-kit'
+import { composeErrorAllowList } from '@yuraberez/playwright-e2e-kit/compose'
+import { flutterErrorAllowList } from '@yuraberez/playwright-e2e-kit/flutter'
 
 test('the error guard reports a page error and a console error', async ({ browser, baseURL }, testInfo) => {
   const allow = { flutter: flutterErrorAllowList, compose: composeErrorAllowList }[testInfo.project.name] ?? []

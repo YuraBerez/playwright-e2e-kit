@@ -1,4 +1,4 @@
-// Entry point `playwright-e2e-kit`. Only re-exports: the code lives in core/.
+// Entry point `@yuraberez/playwright-e2e-kit`. Only re-exports: the code lives in core/.
 // Each part of a suite is a `test` (or a function that returns one): combine them with
 // Playwright's `mergeTests()`.
 export { BaseComponent, BaseScreen } from './core/screen.js'

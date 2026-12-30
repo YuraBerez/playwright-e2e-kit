@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 import type { Greeter } from './greeter.screen.js'
 
 /**

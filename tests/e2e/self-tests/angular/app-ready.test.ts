@@ -1,7 +1,7 @@
 // Self-test (raw page, not a spec), Angular only: the opt-in `angularReady` and
 // `angularBootstrapped` hooks, set per describe with `test.use({ appReady })`. The shared suite
 // (specs/web.spec.ts) runs on Angular with the default config, no hook.
-import { angularBootstrapped, angularReady } from 'playwright-e2e-kit'
+import { angularBootstrapped, angularReady } from '@yuraberez/playwright-e2e-kit'
 import { expect, webTest as test } from '../../fixtures/index.js'
 import { WebGreeterScreen } from '../../screens/greeter.screen.js'
 import { GreeterSteps } from '../../steps/greeter.steps.js'

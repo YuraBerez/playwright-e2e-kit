@@ -1,5 +1,5 @@
 // screens/login.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class LoginScreen extends FlutterScreen {
   readonly path = '/#/login'

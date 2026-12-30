@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { ComposeScreen } from 'playwright-e2e-kit/compose'
+import { ComposeScreen } from '@yuraberez/playwright-e2e-kit/compose'
 
 /**
  * The `/fields` page of the Compose fixture: a phone field with a `VisualTransformation` mask, a

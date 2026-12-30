@@ -1,7 +1,7 @@
 // e2e/fixtures/app.ts
 import { expect, mergeTests } from '@playwright/test'
-import { errorGuardTest } from 'playwright-e2e-kit'
-import { lightpandaTest } from 'playwright-e2e-kit/lightpanda'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 export const test = mergeTests(lightpandaTest(), errorGuardTest())
 

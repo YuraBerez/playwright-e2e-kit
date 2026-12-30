@@ -2,7 +2,7 @@
 
 ```ts
 // eslint.config.ts
-import { e2eLayerRules } from 'playwright-e2e-kit/eslint'
+import { e2eLayerRules } from '@yuraberez/playwright-e2e-kit/eslint'
 
 export default [
   // …the app's own config, with a TypeScript parser for *.ts…

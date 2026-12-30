@@ -4,8 +4,8 @@
 // The "session" is a refresh token in localStorage; signing in or rotating it changes its suffix.
 // Tagged `@lightpanda`: storage state, not pixels, so the file runs in the Lightpanda project.
 import { expect, mergeTests, type Page } from '@playwright/test'
-import { sessionPerWorkerTest, workerResourceTest } from 'playwright-e2e-kit'
-import { lightpandaTest } from 'playwright-e2e-kit/lightpanda'
+import { sessionPerWorkerTest, workerResourceTest } from '@yuraberez/playwright-e2e-kit'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 let signIns = 0
 let accountsCreated = 0

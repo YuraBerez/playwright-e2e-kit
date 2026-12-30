@@ -1,5 +1,5 @@
 // screens/list.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class ListScreen extends FlutterScreen {
   readonly path = '/#/list'

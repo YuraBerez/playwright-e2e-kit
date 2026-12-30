@@ -10,10 +10,10 @@
 // `@lightpanda` run there and nowhere else. `E2E_ENGINE=playwright` keeps only the rendering
 // projects, `E2E_ENGINE=lightpanda` only the Lightpanda ones (`selectEngine()`, the two CI jobs).
 import { devices, type PlaywrightTestConfig } from '@playwright/test'
-import { defineE2EConfig } from 'playwright-e2e-kit/config'
-import { composeConfig } from 'playwright-e2e-kit/compose'
-import { flutterConfig } from 'playwright-e2e-kit/flutter'
-import { lightpandaProjects, selectEngine } from 'playwright-e2e-kit/lightpanda'
+import { defineE2EConfig } from '@yuraberez/playwright-e2e-kit/config'
+import { composeConfig } from '@yuraberez/playwright-e2e-kit/compose'
+import { flutterConfig } from '@yuraberez/playwright-e2e-kit/flutter'
+import { lightpandaProjects, selectEngine } from '@yuraberez/playwright-e2e-kit/lightpanda'
 import { APPS, selectedApps, type App } from './apps.js'
 
 const apps = selectedApps()

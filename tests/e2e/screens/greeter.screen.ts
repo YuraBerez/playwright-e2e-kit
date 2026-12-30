@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { BaseScreen } from 'playwright-e2e-kit'
+import { BaseScreen } from '@yuraberez/playwright-e2e-kit'
 
 /** What the shared suite needs from the greeter screen of every fixture app. */
 export interface Greeter {

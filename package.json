@@ -1,5 +1,5 @@
 {
-  "name": "playwright-e2e-kit",
+  "name": "@yuraberez/playwright-e2e-kit",
   "version": "2.0.0",
   "description": "Project-agnostic Playwright e2e kit: layered screens, steps and specs, boxed test.step phases, a browser error guard, an axe accessibility step, data-layer cleanup and ESLint layer rules.",
   "license": "MIT",
@@ -46,17 +46,21 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "files": [
     "dist",
     "src"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "type-check": "tsc -p tsconfig.json --noEmit",
-    "lint": "run-s lint:eslint check:no-product-refs check:dist",
+    "lint": "run-s lint:eslint check:no-product-refs",
     "lint:eslint": "eslint . --max-warnings 0",
     "check:no-product-refs": "node scripts/check-no-product-refs.mjs --history",
-    "check:dist": "npm run build && git diff --exit-code --stat -- dist && test -z \"$(git status --porcelain -- dist)\"",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts"

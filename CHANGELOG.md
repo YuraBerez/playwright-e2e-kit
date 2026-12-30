@@ -9,6 +9,11 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
 
 ### Breaking
 
+- **The kit is on npm as `@yuraberez/playwright-e2e-kit`**, no longer a git dependency with a
+  committed `dist/`. Install it with `npm install --save-dev --save-exact
+  @yuraberez/playwright-e2e-kit`, remove `playwright-e2e-kit` from `package.json`, and change
+  each import from `'playwright-e2e-kit…'` to `'@yuraberez/playwright-e2e-kit…'`. CI publishes
+  each `v*` tag with trusted publishing and npm provenance.
 - **Fixtures are `test` parts for `mergeTests()`.** The functions that gave fixture objects to
   spread into `test.extend({ … })` are removed. With a spread, the last key won, and an earlier
   override of the same built-in fixture (`context`, `storageState`, `playwright`) was lost without
@@ -82,6 +87,7 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
   `tests/e2e/` (the Playwright suite). The list of the fixture apps is in one file,
   `tests/e2e/apps.ts`; the e2e static server is the one of `compose-e2e.yml`.
 - The kit's own e2e suite follows `e2eLayerRules()`; ESLint checks it.
+- `dist/` is not in git: `npm ci` builds it (the `prepare` script), and `check:dist` is removed.
 - CI runs the unit tests and the React e2e also on the latest Playwright, and a unit test checks
   the part of Playwright's `browser` fixture that `lightpandaTest()` depends on.
 - Shared code of the Flutter and Compose adapters is in one place (timeouts, scroll helpers,
