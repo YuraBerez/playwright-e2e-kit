@@ -1,34 +1,57 @@
 # Fixtures and data
 
-**Set up state through a back door (API, seed), not through the UI.** Implement a
-`ResourceFactory` per kind of test data and wrap it with `resourceFixture`. The resource is
-created fresh for each test and destroyed at teardown, also when the test fails:
+## Put the suite together with `mergeTests()`
+
+Each part of the kit is a Playwright `test` (or a function that returns one): `appReadyTest`,
+`errorGuardTest()`, `cleanupTest()`, `resourceTest()`, `workerResourceTest()`,
+`sessionPerWorkerTest()`, and in the adapters `flutterTest`, `composeTest` and `lightpandaTest()`.
+Combine the parts that the suite needs with Playwright's `mergeTests()`, and extend the result
+with the app's own fixtures (page objects, steps):
 
 ```ts
-import { test as base } from '@playwright/test'
-import { errorGuardFixture, resourceFixture, type ErrorGuard } from 'playwright-e2e-kit'
+import { mergeTests } from '@playwright/test'
+import { appReadyTest, cleanupTest, errorGuardTest, resourceTest } from 'playwright-e2e-kit'
 
-export const test = base.extend<{ errorGuard: ErrorGuard; user: User }>({
-  errorGuard: errorGuardFixture({ allow: ALLOWED_ERRORS }),
-  user: resourceFixture({ create: () => createUser(), destroy: (u) => deleteUser(u.id) }),
+export const test = mergeTests(
+  appReadyTest,
+  errorGuardTest({ allow: ALLOWED_ERRORS }),
+  cleanupTest(),
+  resourceTest('user', { create: () => createUser(), destroy: (u) => deleteUser(u.id) }),
+).extend<{ login: LoginScreen }>({
+  login: async ({ page }, use) => {
+    await use(new LoginScreen(page))
+  },
 })
 ```
 
-For data that a test creates while it runs, use `cleanupFixture()`. It gives the test a
-`CleanupRegistry`; the registry runs its tasks last-in first-out at teardown and continues after a
-failed task. By default a failed task is a warning; `cleanupFixture({ onFailure: 'throw' })` fails
-the test.
+Several parts override a built-in fixture: `appReadyTest` and `flutterTest` override `context`,
+`sessionPerWorkerTest()` overrides `storageState`, `lightpandaTest()` overrides `playwright`.
+`mergeTests()` keeps each override: a part gets the value of the part before it. Do not spread
+fixture objects into one `test.extend({ … })`: there the last key wins, and an earlier override
+is lost without an error.
+
+## Test data
+
+**Set up state through a back door (API, seed), not through the UI.** Implement a
+`ResourceFactory` per kind of test data and give it to `resourceTest(name, factory)`. The
+resource is created fresh for each test and destroyed at teardown, also when the test fails.
+
+For data that a test creates while it runs, use `cleanupTest()`. It gives the test a
+`cleanup` fixture, a `CleanupRegistry`; the registry runs its tasks last-in first-out at teardown
+and continues after a failed task. A failed task fails the test, because the data that it should
+remove is left behind. `cleanupTest({ onFailure: 'warn' })` only logs it and adds a
+`cleanup-failure` annotation to the report.
 
 Give each test fresh data. Never depend on data that another test left.
 
 ## Worker-scoped data and sessions
 
-**`workerResourceFixture(factory)`** is `resourceFixture` with `scope: 'worker'`: the resource is
+**`workerResourceTest(name, factory)`** is `resourceTest` with `scope: 'worker'`: the resource is
 created once per worker, every test of the worker gets the same one, and it is destroyed at
 worker teardown (also when a test failed). Use it only for data that no test changes (a read-only
-catalog, a reference account). Declare it in the second type argument of `test.extend`.
+catalog, a reference account).
 
-**`sessionPerWorker({ signIn, saveAfterEachTest, indexedDB })`** signs in once per worker and starts
+**`sessionPerWorkerTest({ signIn, saveAfterEachTest, indexedDB })`** signs in once per worker and starts
 each test of that worker signed in:
 
 - the `workerSession` worker fixture opens a fresh context (no storage state, the project's
@@ -40,13 +63,8 @@ each test of that worker signed in:
 
 ```ts
 // fixtures/session.ts
-import { test as base } from '@playwright/test'
-import {
-  sessionPerWorker,
-  workerResourceFixture,
-  type SessionPerWorkerFixtures,
-  type SessionPerWorkerWorkerFixtures,
-} from 'playwright-e2e-kit'
+import { mergeTests } from '@playwright/test'
+import { sessionPerWorkerTest, workerResourceTest } from 'playwright-e2e-kit'
 
 interface Account {
   email: string
@@ -60,8 +78,8 @@ interface Catalog {
 const accounts = JSON.parse(process.env.E2E_ACCOUNTS ?? '[]') as Account[]
 const api = process.env.E2E_API_URL ?? 'http://localhost:8080/test-data'
 
-export const test = base.extend<SessionPerWorkerFixtures, SessionPerWorkerWorkerFixtures & { catalog: Catalog }>({
-  ...sessionPerWorker({
+export const test = mergeTests(
+  sessionPerWorkerTest({
     signIn: async ({ page, workerInfo }) => {
       const account = accounts[workerInfo.parallelIndex % accounts.length]!
       await page.goto('/login')
@@ -73,13 +91,13 @@ export const test = base.extend<SessionPerWorkerFixtures, SessionPerWorkerWorker
     saveAfterEachTest: true, // the app rotates its refresh token
   }),
   // Read-only data that every test of the worker shares; removed at worker teardown.
-  catalog: workerResourceFixture({
+  workerResourceTest('catalog', {
     create: async () => (await (await fetch(`${api}/catalogs`, { method: 'POST' })).json()) as Catalog,
     destroy: async (catalog) => {
       await fetch(`${api}/catalogs/${catalog.id}`, { method: 'DELETE' })
     },
   }),
-})
+)
 ```
 
 **Why one session per worker and not one for the run.** The common pattern signs in once in a
@@ -103,9 +121,3 @@ when the app refreshes in one test, the next test starts with the used token. Tu
 - if the app allows one session per account, give each worker its own account
   (`workerInfo.parallelIndex`, as in the example);
 - a worker that restarts after a failure signs in again.
-
-## Types of fixture tuples
-
-To write a fixture with options, use the types of the main entry point instead of a cast:
-`TestFixture<T, Deps, Options>`, `WorkerFixture<T, Deps, Options>`, `TestOption<T>`,
-`WorkerOption<T>`, `Use<T>` and `NoDeps`. The kit uses them for its own fixtures.

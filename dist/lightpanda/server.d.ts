@@ -22,7 +22,8 @@ export declare function lightpandaExecutablePath(options?: Pick<LightpandaServer
  * Starts `lightpanda serve` on a free local port and resolves when its CDP server answers.
  * `--cdp-allow-timezone-override` is always on, so the `timezoneId` of the Playwright context
  * applies (the kit pins `UTC`). The process is killed when the worker process exits, also when
- * Playwright stops the worker without its teardown.
+ * Playwright stops the worker without its teardown. When another process takes the port first,
+ * it starts again on a new port (up to 3 times).
  */
 export declare function launchLightpanda(options?: LightpandaServerOptions): Promise<LightpandaServer>;
 //# sourceMappingURL=server.d.ts.map

@@ -22,14 +22,14 @@ export default composeConfig({ testDir: './e2e', use: { baseURL: 'http://localho
 
 ```ts
 // fixtures/app.ts
-import { test as base } from '@playwright/test'
-import { errorGuardFixture, type AppReady, type ErrorGuard } from 'playwright-e2e-kit'
-import { composeErrorAllowList, composeFixture } from 'playwright-e2e-kit/compose'
+import { mergeTests } from '@playwright/test'
+import { errorGuardTest } from 'playwright-e2e-kit'
+import { composeErrorAllowList, composeTest } from 'playwright-e2e-kit/compose'
 
-export const test = base.extend<{ appReady: AppReady | undefined; errorGuard: ErrorGuard }>({
-  ...composeFixture(), // instead of appReadyFixture()
-  errorGuard: errorGuardFixture({ allow: composeErrorAllowList }),
-})
+export const test = mergeTests(
+  composeTest, // instead of appReadyTest
+  errorGuardTest({ allow: composeErrorAllowList }),
+)
 ```
 
 ```ts
@@ -61,11 +61,11 @@ export class FormScreen extends ComposeScreen {
   and `appReady: composeReady`. The app's `use` and `options` win.
 - **`composeReady`** (an `AppReady`) waits for the first node in `#cmp_a11y_root`, the
   accessibility tree that Compose builds next to its canvas after the first composition.
-  `composeReadyWith({ timeout })` sets the timeout. Compose sends no "first frame" event, so
+  `composeReady.with({ timeout })` sets the timeout. Compose sends no "first frame" event, so
   nothing must be installed before navigation, and the tree needs no activation. A timeout error
   tells whether the root is missing (not a Compose app, or `isA11YEnabled = false`) or empty.
-- **`composeFixture()`** sets the `appReady` option to `composeReady` (wrapped with
-  `appReadyOption`).
+- **`composeTest`** replaces `appReadyTest` in `mergeTests()`: the `appReady` option defaults to
+  `composeReady`.
 - **`ComposeScreen`** extends `BaseScreen` (which does not change). It waits with the page's
   app-ready hook, or with `composeReady` when none is set. It gives the subclasses `tap()`,
   `typeText()`, `clearText()`, `readText()` and `scrollUntilVisible()`. Locators stay `private`.

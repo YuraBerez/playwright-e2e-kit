@@ -62,9 +62,10 @@ accessibility audit), or a check that several specs repeat. An action on one scr
 page-object verb, not a step.
 
 - A step calls page-object verbs and `verify…()` methods. It never reads a locator.
-- Extend `BaseSteps` and call `super('<group>')`. Each public method call is then reported as
-  `test.step('<group>: <method name>', …, { box: true })`, so reports and traces show named steps
-  and a failure points to the spec line. Step methods are therefore always `async`.
+- Extend `BaseSteps` and call `super('<group>')`. Each call of an `async` method is then reported
+  as `test.step('<group>: <method name>', …, { box: true })`, so reports and traces show named
+  steps and a failure points to the spec line. A synchronous helper and a method whose name starts
+  with `_` are not wrapped: they keep their return value and do not add a step to the report.
 - Navigation uses `<screen>.open()`, never `page.goto`.
 
 ```ts

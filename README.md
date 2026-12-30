@@ -27,13 +27,13 @@ version.
 
 | Import | Contents |
 |---|---|
-| `playwright-e2e-kit` | `BaseScreen`, `BaseComponent`, `BaseSteps`, `boxSteps`, `ErrorGuard`, `errorGuardFixture`, `ResourceFactory`, `resourceFixture`, `workerResourceFixture`, `sessionPerWorker`, `CleanupRegistry`, `cleanupFixture`, `networkFault`, `deterministicUse`, `appReadyFixture`, `AppReady`, `appReadyOption`, `domContentReady`, `nuxtReady`, `angularReady`, `angularBootstrapped`, types `TestFixture`, `WorkerFixture`, `TestOption`, `WorkerOption`, `Use`, `NoDeps` |
+| `playwright-e2e-kit` | `BaseScreen`, `BaseComponent`, `BaseSteps`, `boxSteps`, `escapeRegExp`; the `test` parts to combine with `mergeTests()`: `appReadyTest`, `errorGuardTest`, `cleanupTest`, `resourceTest`, `workerResourceTest`, `sessionPerWorkerTest`; `ErrorGuard`, `CleanupRegistry`, `ResourceFactory`, `networkFault`, `deterministicUse`; app-ready: `AppReady`, `defineAppReady`, `setAppReady`, `getAppReady`, `domContentReady`, `nuxtReady`, `angularReady`, `angularBootstrapped` |
 | `playwright-e2e-kit/a11y` | `A11ySteps`, `A11yExclusion`, `withoutExclusions`, `formatViolations` |
-| `playwright-e2e-kit/config` | `defineE2EConfig`, `baseConfig`, `quarantineGrepInvert` |
+| `playwright-e2e-kit/config` | `defineE2EConfig`, `baseConfig`, `quarantineGrepInvert`, `INFRA_RETRY_PATTERNS`, `NETWORK_RETRY_PATTERNS` |
 | `playwright-e2e-kit/eslint` | `e2eLayerRules()` (flat config), `KIT_TAGS` |
-| `playwright-e2e-kit/flutter` | Flutter web only (opt-in; the main entry never imports it): `flutterConfig`, `flutterFixture`, `flutterReady`, `enableFlutterSemantics`, `installFlutterFirstFrameListener`, `FlutterScreen`, `scrollUntilVisible`, `flutterType`, `flutterErrorAllowList` |
-| `playwright-e2e-kit/lightpanda` | Lightpanda for the tests that need no renderer (opt-in; no other entry imports it): `lightpandaProjects`, `selectEngine`, `lightpandaFixture`, `withLightpanda`, `launchLightpanda`, `lightpandaExecutablePath`, `LIGHTPANDA_USER_AGENT`, `RENDER_REQUIRED_TAG` |
-| `playwright-e2e-kit/compose` | Compose Multiplatform web (wasmJs) only (opt-in; no other entry imports it): `composeConfig`, `composeFixture`, `composeReady`, `composeTap`, `composeType`, `composeClear`, `composeReadText`, `composeScrollUntilVisible`, `ComposeScreen`, `scrollUntilVisible`, `composeErrorAllowList`, `diagnoseCompose` |
+| `playwright-e2e-kit/flutter` | Flutter web only (opt-in; the main entry never imports it): `flutterConfig`, `flutterTest`, `flutterReady`, `enableFlutterSemantics`, `installFlutterFirstFrameListener`, `FlutterScreen`, `scrollUntilVisible`, `flutterType`, `flutterErrorAllowList` |
+| `playwright-e2e-kit/lightpanda` | Lightpanda for the tests that need no renderer (opt-in; no other entry imports it): `lightpandaProjects`, `selectEngine`, `lightpandaTest`, `withLightpanda`, `launchLightpanda`, `lightpandaExecutablePath`, `LIGHTPANDA_USER_AGENT`, `RENDER_REQUIRED_TAG` |
+| `playwright-e2e-kit/compose` | Compose Multiplatform web (wasmJs) only (opt-in; no other entry imports it): `composeConfig`, `composeTest`, `composeReady`, `composeTap`, `composeType`, `composeClear`, `composeReadText`, `composeScrollUntilVisible`, `ComposeScreen`, `composeErrorAllowList`, `diagnoseCompose` |
 
 ## Minimal example
 

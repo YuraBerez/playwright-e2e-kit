@@ -1,4 +1,5 @@
 import type { BrowserContext } from '@playwright/test';
+import type { TestFixture } from './fixture-types.js';
 /** The collector that reported an error. */
 export type ErrorKind = 'pageerror' | 'console' | 'response5xx' | 'requestfailed';
 /**
@@ -35,6 +36,13 @@ export interface ErrorGuardOptions {
      * so negative tests (401, 409, 400) stay green.
      */
     minStatus?: number;
+    /**
+     * How long the fixture waits at teardown for the requests still in flight, in ms, before it
+     * checks: a 5xx or a failure of a request that the app sent just before the test ended is then
+     * reported every time, not only when it is fast enough. Default 500. A request that never ends
+     * (a stream, a long poll) makes each test wait this long; set 0 to turn the wait off.
+     */
+    settleTimeout?: number;
 }
 /**
  * A request that the browser cancelled itself (navigation away, superseded fetch) is benign.
@@ -62,12 +70,20 @@ export declare class ErrorGuard {
     private readonly errors;
     private readonly allow;
     private readonly expected;
+    private readonly inFlight;
+    private readonly idle;
     /** Responses with a status from this value on are reported (`response5xx`). */
     readonly minStatus: number;
     constructor(options?: ErrorGuardOptions);
     /** Errors collected so far (after the allow-list). */
     get collected(): readonly CollectedError[];
     watch(context: BrowserContext): Promise<void>;
+    private done;
+    /**
+     * Waits until no request of the watched contexts is in flight, or `timeout` ms. Their responses
+     * and failures are collected when it returns. Never throws.
+     */
+    settle(timeout: number): Promise<void>;
     /**
      * Tells the guard that the test causes this error on purpose. It is matched as an allow-list
      * entry (same kind, message or URL), but only while the test runs and, with `times`, only that
@@ -78,4 +94,14 @@ export declare class ErrorGuard {
     /** Throws a readable list (kind, message, URL) if anything was collected. */
     assertClean(): void;
 }
+/**
+ * The error guard as an auto fixture function: it watches the test's browser context and fails the
+ * test at teardown, after the requests in flight settled (`settleTimeout`). Watch extra contexts
+ * with `errorGuard.watch(context)`.
+ */
+export declare function errorGuardFixture(options?: ErrorGuardOptions): TestFixture<ErrorGuard, {
+    context: BrowserContext;
+}, {
+    auto: true;
+}>;
 //# sourceMappingURL=error-guard.d.ts.map

@@ -25,7 +25,7 @@ Retry options of `defineE2EConfig(config, options)` (CI only; local runs never r
 
 | Option | Default | Meaning |
 |---|---|---|
-| `infraRetries` | `3` | Maximum retries of an infrastructure failure (Playwright 1.66+). `false` or `0`: retry any failure once and fail on a flaky test, as on Playwright before 1.66. |
+| `infraRetries` | `3` | Maximum retries of an infrastructure failure. `false` or `0`: retry any failure once and fail on a flaky test. |
 | `extraInfraRetryPatterns` | `[]` | Regular expressions added to `INFRA_RETRY_PATTERNS`, matched against the error message. `NETWORK_RETRY_PATTERNS` (`Browser closed`, `net::ERR_CONNECTION_RESET`, `ECONNRESET`) is an opt-in set for this option. |
 
 Node: Playwright 1.65 and later no longer test on Node 20. The kit keeps `engines.node >=20`, but
@@ -39,10 +39,10 @@ hook they do only `goto` / `reload`, so an app that sets nothing sees no change.
 
 ```ts
 // fixtures/app.ts
-import { test as base } from '@playwright/test'
-import { appReadyFixture, type AppReady } from 'playwright-e2e-kit'
+import { mergeTests } from '@playwright/test'
+import { appReadyTest, errorGuardTest } from 'playwright-e2e-kit'
 
-export const test = base.extend<{ appReady: AppReady | undefined }>(appReadyFixture())
+export const test = mergeTests(appReadyTest, errorGuardTest())
 
 // playwright.config.ts
 import { nuxtReady } from 'playwright-e2e-kit'
@@ -54,10 +54,15 @@ export default defineE2EConfig({ testDir: './e2e' }, { appReady: nuxtReady })
 Ready-made hooks (none is on by default): `domContentReady`, `nuxtReady` (Nuxt hydrated),
 `angularReady` (Angular bootstrapped; every testability stable, or the `ng-version` root when the
 app is zoneless), `angularBootstrapped` (the `ng-version` root is there, no stability wait).
-Playwright calls a bare function in `test.use()` as a fixture, so wrap a hook
-there with `appReadyOption(hook)`; `defineE2EConfig` and `flutterConfig` wrap it for you. A screen
-can override `protected waitReady()`. A preset (for example a Flutter one) sets `appReady` the same
-way, through the config `use`.
+A hook is an object with a `wait(page)` method, so `test.use({ appReady: angularReady })` takes it
+as it is. Make your own with `defineAppReady(async (page, options) => { … })`: the result also has
+`with(options)`, which gives the same hook with other options (`flutterReady.with({ timeout })`).
+`appReadyTest` registers the hook for the whole browser context, so `BaseScreen.open()` waits for
+it also on a page that the test opens itself (`context.newPage()`) and on a popup. A screen can
+override `protected waitReady()`, or set `protected readonly defaultReady` for the case that no
+hook is set (the Flutter and Compose screens do). A preset (`flutterConfig`, `composeConfig`) sets
+`appReady` the same way, through the config `use`; one project of a shared config takes
+`use: { ...flutterConfig.use }`.
 
 Select the Angular hook:
 
@@ -114,8 +119,8 @@ Rules that keep the suite fast and honest:
   environment (a build flag, an environment variable), or make the backend faster.
 - **Do not use `waitForTimeout`.** The layer rules forbid it. Wait for a condition: a locator, a
   URL, a response.
-- **App-ready waits have their own timeout** (`flutterReadyWith({ timeout })`,
-  `composeReadyWith({ timeout })`). They also count against the test timeout.
+- **App-ready waits have their own timeout** (`flutterReady.with({ timeout })`,
+  `composeReady.with({ timeout })`). They also count against the test timeout.
 
 ## Traces and secrets
 

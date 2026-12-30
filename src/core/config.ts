@@ -1,6 +1,5 @@
-import { createRequire } from 'node:module'
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test'
-import { appReadyOption, type AppReady } from './app-ready.js'
+import type { AppReady } from './app-ready.js'
 import { deterministicUse, type Determinism } from './determinism.js'
 
 export interface E2EConfigOptions {
@@ -12,26 +11,21 @@ export interface E2EConfigOptions {
   includeQuarantine?: boolean
   /** Timezone and locale pinned for every project. */
   determinism?: Partial<Determinism>
-  /**
-   * App-ready hook, set as the `appReady` option in `use` (wrapped with `appReadyOption`, because
-   * Playwright calls a bare function in `use` as a fixture). Default: none. A preset sets it.
-   */
+  /** App-ready hook, set as the `appReady` option in `use` (see `appReadyTest`). Default: none. A preset sets it. */
   appReady?: AppReady
   /**
-   * CI retry policy for Playwright 1.66 and later. A number is the maximum retries of an
-   * infrastructure failure (default 3). `false` or `0` turns the mode off: CI then retries any
-   * failure once and `failOnFlakyTests` is on, as before 1.66. Ignored on Playwright older than 1.66.
+   * CI retry policy. A number is the maximum retries of an infrastructure failure (default 3).
+   * `false` or `0` turns the mode off: CI then retries any failure once and `failOnFlakyTests` is
+   * on (the policy of kit 0.x).
    */
   infraRetries?: number | false
   /** Extra error-message patterns that count as an infrastructure failure, added to `INFRA_RETRY_PATTERNS`. */
   extraInfraRetryPatterns?: RegExp[]
-  /** Playwright version to assume. Default: the installed `@playwright/test`. For tests of the config. */
-  playwrightVersion?: string
 }
 
 /**
  * Error messages of browser and worker crashes. A test that fails with one of them is retried on CI
- * (Playwright 1.66+). The app under test cannot cause these failures, so a retry does not hide an
+ * The app under test cannot cause these failures, so a retry does not hide an
  * app bug.
  */
 export const INFRA_RETRY_PATTERNS: readonly RegExp[] = [
@@ -54,33 +48,14 @@ export const NETWORK_RETRY_PATTERNS: readonly RegExp[] = [
   /ECONNRESET/,
 ]
 
-/** First Playwright version with conditional `retries` and `retryStrategy: 'deferred'`. */
-const CONDITIONAL_RETRIES_FROM = [1, 66]
-
-function installedPlaywrightVersion(): string | undefined {
-  try {
-    return (createRequire(import.meta.url)('@playwright/test/package.json') as { version?: string }).version
-  } catch {
-    return undefined
-  }
-}
-
-function supportsConditionalRetries(version: string | undefined): boolean {
-  const [major, minor] = (version ?? '').split('.').map(Number)
-  if (major === undefined || minor === undefined || Number.isNaN(major) || Number.isNaN(minor)) return false
-  const [fromMajor, fromMinor] = CONDITIONAL_RETRIES_FROM as [number, number]
-  return major > fromMajor || (major === fromMajor && minor >= fromMinor)
-}
-
 /** `retries`, `failOnFlakyTests` and `retryStrategy` for the run mode. */
 function retryPolicy(options: E2EConfigOptions, ci: boolean): Pick<PlaywrightTestConfig, 'retries' | 'failOnFlakyTests' | 'retryStrategy'> {
   if (!ci) return { retries: 0, failOnFlakyTests: false }
   const count = options.infraRetries === undefined ? 3 : options.infraRetries
-  const conditional = count !== false && count > 0 && supportsConditionalRetries(options.playwrightVersion ?? installedPlaywrightVersion())
-  if (!conditional) return { retries: 1, failOnFlakyTests: true }
+  if (count === false || count <= 0) return { retries: 1, failOnFlakyTests: true }
   const patterns = [...INFRA_RETRY_PATTERNS, ...(options.extraInfraRetryPatterns ?? [])]
   return {
-    retries: patterns.map((condition) => ({ count: count as number, condition })),
+    retries: patterns.map((condition) => ({ count, condition })),
     failOnFlakyTests: false,
     retryStrategy: 'deferred',
   }
@@ -104,10 +79,9 @@ export function quarantineGrepInvert(options: E2EConfigOptions = {}): RegExp[] {
  * - explicit collection: Playwright owns `specs/**\/*.spec.ts` and `self-tests/**\/*.test.ts`;
  *   `__tests__/` holds unit tests of helpers and is ignored;
  * - fully parallel; `test.only` fails in CI;
- * - CI (Playwright 1.66+) retries only infrastructure failures (`INFRA_RETRY_PATTERNS`), up to 3
- *   times, deferred. An assertion failure or a timeout is red at once. A test that passes on an
- *   infrastructure retry is green and reported as flaky. On older Playwright, CI retries once
- *   and fails the run when a test only passed on retry. Local runs do not retry;
+ * - CI retries only infrastructure failures (`INFRA_RETRY_PATTERNS`), up to 3 times, deferred. An
+ *   assertion failure or a timeout is red at once. A test that passes on an infrastructure retry
+ *   is green and reported as flaky. Local runs do not retry;
  * - trace kept on failure; timezone and locale pinned.
  */
 export function baseConfig(options: E2EConfigOptions = {}): PlaywrightTestConfig {
@@ -123,7 +97,7 @@ export function baseConfig(options: E2EConfigOptions = {}): PlaywrightTestConfig
     use: {
       trace: 'retain-on-failure',
       ...deterministicUse(options.determinism),
-      ...(options.appReady ? { appReady: appReadyOption(options.appReady) } : {}),
+      ...(options.appReady ? { appReady: options.appReady } : {}),
     },
   }
 }
@@ -135,4 +109,24 @@ export function baseConfig(options: E2EConfigOptions = {}): PlaywrightTestConfig
 export function defineE2EConfig(config: PlaywrightTestConfig, options: E2EConfigOptions = {}): PlaywrightTestConfig {
   const base = baseConfig(options)
   return defineConfig({ ...base, ...config, use: { ...base.use, ...config.use } })
+}
+
+/** A config preset of a canvas adapter (`flutterConfig`, `composeConfig`). */
+export interface PresetConfig {
+  (config?: PlaywrightTestConfig, options?: E2EConfigOptions): PlaywrightTestConfig
+  /**
+   * The `use` keys that the preset adds (`testIdAttribute`, `appReady`), for one project of a
+   * config that also has other apps: `{ name: 'flutter', use: { ...flutterConfig.use, baseURL } }`.
+   */
+  readonly use: { testIdAttribute: string; appReady: AppReady }
+}
+
+/**
+ * A config preset of a canvas adapter: `defineE2EConfig()` with the adapter's `testIdAttribute`
+ * and app-ready hook. The app's `config.use` and `options` still win.
+ */
+export function presetConfig(testIdAttribute: string, appReady: AppReady): PresetConfig {
+  const preset = (config: PlaywrightTestConfig = {}, options: E2EConfigOptions = {}): PlaywrightTestConfig =>
+    defineE2EConfig({ ...config, use: { testIdAttribute, ...config.use } }, { appReady, ...options })
+  return Object.assign(preset, { use: { testIdAttribute, appReady } })
 }

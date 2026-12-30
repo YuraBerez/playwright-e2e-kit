@@ -1,24 +1,38 @@
-const hooks = new WeakMap();
-/** Registers the hook for one page. `undefined` removes it. */
-export function setAppReady(page, hook) {
-    if (hook)
-        hooks.set(page, hook);
-    else
-        hooks.delete(page);
+/** Makes an app-ready hook from a wait function. */
+export function defineAppReady(wait) {
+    return {
+        wait: (page, options) => wait(page, options),
+        with: (options) => ({ wait: (page) => wait(page, options) }),
+    };
 }
-/** The hook registered for `page`, or `undefined` (the default: no wait). */
+const pageHooks = new WeakMap();
+const contextHooks = new WeakMap();
+const isContext = (target) => typeof target.context !== 'function';
+/**
+ * Registers the hook for one page, or for every page of a context (the popups and the pages that
+ * the test opens itself too). A hook set on the page wins over the one of its context. `undefined`
+ * removes it.
+ */
+export function setAppReady(target, hook) {
+    const map = (isContext(target) ? contextHooks : pageHooks);
+    if (hook)
+        map.set(target, hook);
+    else
+        map.delete(target);
+}
+/** The hook registered for `page` or its context, or `undefined` (the default: no wait). */
 export function getAppReady(page) {
-    return hooks.get(page);
+    return pageHooks.get(page) ?? contextHooks.get(page.context());
 }
 /** Ready when the DOM is parsed. No network wait. */
-export const domContentReady = (page) => page.waitForLoadState('domcontentloaded');
+export const domContentReady = defineAppReady((page) => page.waitForLoadState('domcontentloaded'));
 /** Ready when Nuxt has hydrated (`window.useNuxtApp()` exists and `isHydrating` is false). */
-export const nuxtReady = async (page) => {
+export const nuxtReady = defineAppReady(async (page) => {
     await page.waitForFunction(() => {
         const nuxt = window.useNuxtApp?.();
         return !!nuxt && !nuxt.isHydrating;
     });
-};
+});
 /**
  * Ready when Angular has bootstrapped and is stable. Opt-in, like `nuxtReady`. When the app exposes
  * testabilities (`window.getAllAngularTestabilities`, for example with
@@ -26,7 +40,7 @@ export const nuxtReady = async (page) => {
  * default for a zoneless production build) it waits until a root element has the `ng-version`
  * attribute, which Angular sets when it bootstraps a component.
  */
-export const angularReady = async (page) => {
+export const angularReady = defineAppReady(async (page) => {
     await page.waitForFunction(() => {
         const w = window;
         const testabilities = w.getAllAngularTestabilities?.();
@@ -34,7 +48,7 @@ export const angularReady = async (page) => {
             return testabilities.every((t) => t.isStable());
         return document.querySelector('[ng-version]') !== null;
     });
-};
+});
 /**
  * Ready when Angular has bootstrapped the root component: a root element has `ng-version`. The
  * bootstrap creates the root and runs the first change detection in one task, so the template is
@@ -43,19 +57,16 @@ export const angularReady = async (page) => {
  * timers in the zone. Each screen then waits for its own content. Not for SSR or prerendered
  * pages: the server markup already has `ng-version` before the client bootstraps.
  */
-export const angularBootstrapped = async (page) => {
+export const angularBootstrapped = defineAppReady(async (page) => {
     await page.waitForFunction(() => document.querySelector('[ng-version]') !== null);
-};
+});
 /**
- * Wraps a hook for the `appReady` option. Playwright treats a function given to an option (in
- * `test.use()`, the config `use` or a fixture default) as a fixture function and calls it with the
- * fixtures, so a bare `AppReady` does not work there. Use `test.use({ appReady: appReadyOption(hook) })`.
- * `defineE2EConfig({ … }, { appReady })` and `flutterConfig()` wrap the hook for you.
+ * The `context` override of `appReadyTest`: registers the `appReady` option for every page of
+ * the test's context, so `BaseScreen` waits for it on `page`, on a popup and on a page that the
+ * test opens with `context.newPage()`.
  */
-export function appReadyOption(hook) {
-    // The destructured first argument is required: Playwright reads it to find the dependencies.
-    return async ({ browserName: _browserName }, use) => {
-        await use(hook);
-    };
+export async function registerAppReady({ context, appReady }, use) {
+    setAppReady(context, appReady);
+    await use(context);
 }
 //# sourceMappingURL=app-ready.js.map

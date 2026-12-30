@@ -1,4 +1,5 @@
 import { errorGuardsOf } from './error-guard.js';
+import { escapeRegExp } from './text.js';
 /** The `Origin` of a request, or `undefined` (same-origin navigation, no header). */
 async function originOf(request) {
     return (await request.headerValue('origin')) ?? undefined;
@@ -15,9 +16,6 @@ function corsHeaders(origin, expose = []) {
 }
 function isPreflight(request) {
     return request.method() === 'OPTIONS' && request.headers()['access-control-request-method'] !== undefined;
-}
-function escapeRegExp(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 /**
  * Answers the next `times` calls that match `url` with `status` (for example a 401 for a
@@ -73,8 +71,10 @@ export async function networkFault(target, options) {
             if (options.status >= guard.minStatus) {
                 guard.expect({ kind: 'response5xx', message: `${request.method()} ${request.url()} -> ${options.status}`, reason, times: 1 });
             }
-            // The browser's console echo of a failed response; its location is the request URL.
-            guard.expect({ kind: 'console', message: exact, reason, times: 1 });
+            // The browser's console echo of a failed response; its location is the request URL. The
+            // guard drops the echo of a 4xx itself (isClientErrorEcho), and a status below 400 has none.
+            if (options.status >= 500)
+                guard.expect({ kind: 'console', message: exact, reason, times: 1 });
         }
         const headers = {
             ...(contentType ? { 'content-type': contentType } : {}),

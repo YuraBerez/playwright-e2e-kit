@@ -1,3 +1,5 @@
+import { defineAppReady } from '../core/app-ready.js';
+import { withinTimeout as within } from '../core/text.js';
 /**
  * Window property set by the first-frame init script: `false` once the listener is installed,
  * `true` after the `flutter-first-frame` event. `undefined` means the listener was not installed.
@@ -27,16 +29,13 @@ const installed = new WeakSet();
 /**
  * Installs the `flutter-first-frame` listener on a page or a whole context. Call it **before**
  * navigation: a fast first frame fires before `goto` returns, and a listener added later misses
- * it. `flutterFixture()` and `FlutterScreen.open()` call it for you. A second call is a no-op.
+ * it. `flutterTest` and `FlutterScreen.open()` call it for you. A second call is a no-op.
  */
 export async function installFlutterFirstFrameListener(target) {
     if (installed.has(target))
         return;
     installed.add(target);
     await target.addInitScript(firstFrameScript, FLUTTER_FIRST_FRAME_FLAG);
-}
-function within(timeout) {
-    return timeout === undefined ? 'within the default timeout' : `within ${timeout} ms`;
 }
 /**
  * Turns on the Flutter semantics tree, so that `getByRole` / `getByLabel` / `getByTestId` can see
@@ -63,16 +62,17 @@ export async function enableFlutterSemantics(page, options = {}) {
 }
 /**
  * App-ready hook for a Flutter web app: waits for the `flutter-first-frame` event, then turns on
- * the semantics tree (see `enableFlutterSemantics`).
+ * the semantics tree (see `enableFlutterSemantics`). `flutterReady.with({ timeout })` sets the
+ * timeout of each wait.
  *
- * Requires the first-frame listener before navigation (`flutterFixture()`, `FlutterScreen.open()`
- * or `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
+ * Requires the first-frame listener before navigation (`flutterTest`, `FlutterScreen.open()` or
+ * `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
  */
-export const flutterReady = async (page, options = {}) => {
+export const flutterReady = defineAppReady(async (page, options = {}) => {
     const state = await page.evaluate((flag) => window[flag], FLUTTER_FIRST_FRAME_FLAG);
     if (state === undefined) {
         throw new Error('flutterReady: the flutter-first-frame listener is not installed. Install it before navigation with ' +
-            'flutterFixture(), FlutterScreen.open() or installFlutterFirstFrameListener(page).');
+            'flutterTest, FlutterScreen.open() or installFlutterFirstFrameListener(page).');
     }
     if (state !== true) {
         try {
@@ -84,9 +84,5 @@ export const flutterReady = async (page, options = {}) => {
         }
     }
     await enableFlutterSemantics(page, options);
-};
-/** `flutterReady` with fixed options, as an `AppReady`. */
-export function flutterReadyWith(options) {
-    return (page) => flutterReady(page, options);
-}
+});
 //# sourceMappingURL=ready.js.map

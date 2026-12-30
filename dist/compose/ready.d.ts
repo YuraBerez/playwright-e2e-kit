@@ -1,5 +1,3 @@
-import type { Page } from '@playwright/test';
-import type { AppReady } from '../core/app-ready.js';
 /**
  * Selector of the accessibility root that Compose Multiplatform web (wasmJs) builds next to its
  * canvas, inside the viewport's open shadow root. Playwright CSS pierces open shadow roots.
@@ -20,9 +18,7 @@ export interface ComposeReadyOptions {
  * `isA11YEnabled = false` has no tree, and this hook fails with an error that says so.
  *
  * On a timeout it runs `diagnoseCompose(page)`, adds its summary to the error and attaches it to
- * the test as `compose-diagnosis.json`.
+ * the test as `compose-diagnosis.json`. `composeReady.with({ timeout })` sets the timeout.
  */
-export declare const composeReady: (page: Page, options?: ComposeReadyOptions) => Promise<void>;
-/** `composeReady` with fixed options, as an `AppReady`. */
-export declare function composeReadyWith(options: ComposeReadyOptions): AppReady;
+export declare const composeReady: import("../core/app-ready.js").AppReadyWithOptions<ComposeReadyOptions>;
 //# sourceMappingURL=ready.d.ts.map

@@ -51,6 +51,8 @@ export class ErrorGuard {
     errors = [];
     allow;
     expected = [];
+    inFlight = new Set();
+    idle = [];
     /** Responses with a status from this value on are reported (`response5xx`). */
     minStatus;
     constructor(options = {}) {
@@ -85,7 +87,12 @@ export class ErrorGuard {
                 return;
             this.add({ kind: 'console', text, url: msg.location().url || msg.page()?.url() || '' });
         });
+        context.on('request', (request) => {
+            this.inFlight.add(request);
+        });
+        context.on('requestfinished', (request) => this.done(request));
         context.on('requestfailed', (request) => {
+            this.done(request);
             const failure = request.failure()?.errorText ?? 'unknown failure';
             // Every failure but a self-cancelled request (refused, DNS, CORS, reset) means the app could not reach its server.
             if (isBenignAbort(failure, browserName))
@@ -101,6 +108,26 @@ export class ErrorGuard {
                 url: response.url(),
             });
         });
+    }
+    done(request) {
+        this.inFlight.delete(request);
+        if (this.inFlight.size === 0)
+            for (const resolve of this.idle.splice(0))
+                resolve();
+    }
+    /**
+     * Waits until no request of the watched contexts is in flight, or `timeout` ms. Their responses
+     * and failures are collected when it returns. Never throws.
+     */
+    async settle(timeout) {
+        if (this.inFlight.size === 0 || timeout <= 0)
+            return;
+        let timer;
+        await Promise.race([
+            new Promise((resolve) => this.idle.push(resolve)),
+            new Promise((resolve) => (timer = setTimeout(resolve, timeout))),
+        ]);
+        clearTimeout(timer);
     }
     /**
      * Tells the guard that the test causes this error on purpose. It is matched as an allow-list
@@ -127,5 +154,22 @@ export class ErrorGuard {
             return;
         throw new Error(formatErrors(this.errors));
     }
+}
+/**
+ * The error guard as an auto fixture function: it watches the test's browser context and fails the
+ * test at teardown, after the requests in flight settled (`settleTimeout`). Watch extra contexts
+ * with `errorGuard.watch(context)`.
+ */
+export function errorGuardFixture(options = {}) {
+    return [
+        async ({ context }, use) => {
+            const guard = new ErrorGuard(options);
+            await guard.watch(context);
+            await use(guard);
+            await guard.settle(options.settleTimeout ?? 500);
+            guard.assertClean();
+        },
+        { auto: true },
+    ];
 }
 //# sourceMappingURL=error-guard.js.map

@@ -7,4 +7,4 @@ coverage/
 # e2e self-tests: reports and fixture-app build output
 test-results/
 playwright-report/
-test/fixtures-apps/*/dist/
+tests/apps/*/dist/

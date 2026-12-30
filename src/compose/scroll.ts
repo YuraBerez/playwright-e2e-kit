@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { isCenterInside, scrollArea, type Box } from '../canvas/scroll.js'
 import { COMPOSE_A11Y_ROOT } from './ready.js'
 
 export interface ComposeScrollOptions {
@@ -26,8 +27,6 @@ export interface ComposeScrollOptions {
   direction?: 'down' | 'up' | 'left' | 'right'
 }
 
-type Box = { x: number; y: number; width: number; height: number }
-
 const POLL_MS = 50
 /** Pause between the touch events of a drag. Compose drops moves that come in the same few ms. */
 const DRAG_PAUSE_MS = 40
@@ -36,12 +35,6 @@ const DRAG_MOVES = 5
 const DRAG_POINTER_ID = 4242
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-
-function centerInside(target: Box, area: Box): boolean {
-  const cx = target.x + target.width / 2
-  const cy = target.y + target.height / 2
-  return cx >= area.x && cx <= area.x + area.width && cy >= area.y && cy <= area.y + area.height
-}
 
 /** Axis and sign from the options. The shared `direction` option sets both. */
 export function scrollPlan(options: ComposeScrollOptions): { axis: 'x' | 'y'; sign: 1 | -1 } {
@@ -139,23 +132,9 @@ export async function scrollComposeUntilVisible(page: Page, locator: Locator, op
   const way = `${describeWay(axis, sign)}, ${mode}`
   const where = options.within ? `in ${options.within}` : 'in the viewport'
 
-  const area = async (): Promise<Box> => {
-    if (options.within) {
-      const box = await options.within.boundingBox()
-      if (!box) throw new Error(`composeScrollUntilVisible: the scrollable ${options.within} is not visible.`)
-      return box
-    }
-    const size = page.viewportSize()
-    if (!size) throw new Error('composeScrollUntilVisible: the page has no fixed viewport; pass `within`.')
-    return { x: 0, y: 0, ...size }
-  }
+  const area = () => scrollArea(page, options.within, 'composeScrollUntilVisible')
   // Re-queries the target each time: Compose replaces the nodes of a lazy list as it scrolls.
-  const onScreen = async (box: Box): Promise<boolean> => {
-    const target = locator.first()
-    if (!(await target.isVisible())) return false
-    const targetBox = await target.boundingBox()
-    return !!targetBox && centerInside(targetBox, box)
-  }
+  const onScreen = (box: Box) => isCenterInside(locator, box)
 
   let box = await area()
   if (await onScreen(box)) return

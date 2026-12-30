@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test'
-import type { AppReady } from '../core/app-ready.js'
+import { defineAppReady } from '../core/app-ready.js'
+import { withinTimeout as within } from '../core/text.js'
 import { attachComposeDiagnosis, diagnoseCompose, formatComposeDiagnosis } from './diagnose.js'
 
 /**
@@ -13,10 +13,6 @@ export interface ComposeReadyOptions {
   timeout?: number
 }
 
-function within(timeout: number | undefined): string {
-  return timeout === undefined ? 'within the default timeout' : `within ${timeout} ms`
-}
-
 /**
  * App-ready hook for a Compose Multiplatform web (wasmJs) app. `ComposeViewport` creates the
  * canvas and an empty `#cmp_a11y_root` when the wasm module starts, and fills the root with one
@@ -28,9 +24,9 @@ function within(timeout: number | undefined): string {
  * `isA11YEnabled = false` has no tree, and this hook fails with an error that says so.
  *
  * On a timeout it runs `diagnoseCompose(page)`, adds its summary to the error and attaches it to
- * the test as `compose-diagnosis.json`.
+ * the test as `compose-diagnosis.json`. `composeReady.with({ timeout })` sets the timeout.
  */
-export const composeReady = async (page: Page, options: ComposeReadyOptions = {}): Promise<void> => {
+export const composeReady = defineAppReady<ComposeReadyOptions>(async (page, options = {}) => {
   try {
     await page.locator(`${COMPOSE_A11Y_ROOT} > *`).first().waitFor({ state: 'attached', timeout: options.timeout })
   } catch (cause) {
@@ -52,9 +48,4 @@ export const composeReady = async (page: Page, options: ComposeReadyOptions = {}
       cause,
     })
   }
-}
-
-/** `composeReady` with fixed options, as an `AppReady`. */
-export function composeReadyWith(options: ComposeReadyOptions): AppReady {
-  return (page) => composeReady(page, options)
-}
+})

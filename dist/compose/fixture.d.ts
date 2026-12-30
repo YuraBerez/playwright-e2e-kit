@@ -1,15 +1,10 @@
-import { type AppReadyOption } from '../core/app-ready.js';
-import type { TestOption } from '../core/fixture-types.js';
+import type { AppReady } from '../core/app-ready.js';
 /**
- * `appReadyFixture()` for a Compose Multiplatform web (wasmJs) app: the `appReady` option defaults
- * to `composeReady`. Spread into `test.extend({ ...composeFixture() })`, instead of
- * `appReadyFixture()`.
+ * `appReadyTest` for a Compose Multiplatform web (wasmJs) app: the `appReady` option defaults to
+ * `composeReady`. Use it instead of `appReadyTest`, and combine it with the other parts of the
+ * suite with `mergeTests()`.
  */
-export declare function composeFixture(): {
-    appReady: TestOption<undefined | AppReadyOption>;
-    page: ({ page, appReady }: {
-        page: import("playwright-core").Page;
-        appReady: import("../core/app-ready.js").AppReady | undefined;
-    }, use: import("../core/fixture-types.js").Use<import("playwright-core").Page>) => Promise<void>;
-};
+export declare const composeTest: import("playwright/test").TestType<import("playwright/test").PlaywrightTestArgs & import("playwright/test").PlaywrightTestOptions & import("../core/app-ready.js").AppReadyFixtures & {
+    appReady: AppReady | undefined;
+}, import("playwright/test").PlaywrightWorkerArgs & import("playwright/test").PlaywrightWorkerOptions>;
 //# sourceMappingURL=fixture.d.ts.map

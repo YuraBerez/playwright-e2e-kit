@@ -1,18 +1,20 @@
-import { getAppReady } from '../core/app-ready.js';
+import { expect } from '@playwright/test';
 import { composeClear, composeReadText, composeTap, composeType, } from './input.js';
 import { scrollComposeUntilVisible } from './scroll.js';
-import { composeReady } from './ready.js';
+import { COMPOSE_A11Y_ROOT, composeReady } from './ready.js';
 import { BaseScreen } from '../core/screen.js';
 /**
  * `BaseScreen` for a Compose Multiplatform web (wasmJs) app. `open()` / `reload()` wait with the
  * page's app-ready hook, or with `composeReady` when none is set. Subclasses keep their locators
  * `private`, as for `BaseScreen`, and use `tap()` / `typeText()` / `clearText()` / `readText()`
- * (a plain `click()` / `fill()` does not reach the canvas) and `scrollUntilVisible()` for items of
- * a lazy list.
+ * (a plain `click()` / `fill()` does not reach the canvas), `scrollUntilVisible()` for items of
+ * a lazy list and `verifyA11yTreeOn()` to check the accessibility tree.
  */
 export class ComposeScreen extends BaseScreen {
-    async waitReady() {
-        await (getAppReady(this.page) ?? composeReady)(this.page);
+    defaultReady = composeReady;
+    /** The Compose accessibility tree has nodes: `getByRole` and `getByTestId` see the widgets. */
+    async verifyA11yTreeOn() {
+        await expect(this.page.locator(`${COMPOSE_A11Y_ROOT} > *`).first()).toBeAttached();
     }
     /** Clicks a Compose node through the canvas. See `composeTap`. */
     async tap(locator, options = {}) {

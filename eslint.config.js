@@ -1,15 +1,16 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
+import { e2eLayerRules } from './dist/eslint.js'
 
 export default tseslint.config(
   {
     // Fixture apps have their own dependencies and build output; the e2e run leaves reports.
-    ignores: ['dist/**', 'coverage/**', '**/node_modules/**', 'test/fixtures-apps/**', '**/test-results/**', '**/playwright-report/**'],
+    ignores: ['dist/**', 'coverage/**', '**/node_modules/**', 'tests/apps/**', '**/test-results/**', '**/playwright-report/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['**/*.mjs', 'scripts/**', 'e2e/**'],
+    files: ['**/*.mjs', 'scripts/**', 'tests/e2e/**'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },
   {
@@ -23,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    // Inside a src/ subfolder `../x` stays in src/ (folder rules: test/boundaries.test.ts); only `../../` leaves it.
+    // Inside a src/ subfolder `../x` stays in src/ (folder rules: tests/unit/boundaries.test.ts); only `../../` leaves it.
     files: ['src/*/**/*.ts'],
     rules: {
       'no-restricted-imports': [
@@ -37,4 +38,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+  // The kit's own e2e suite follows the layer rules that it gives to apps. They come from dist/,
+  // which check:dist keeps equal to the sources.
+  ...e2eLayerRules({ root: 'tests/e2e', name: 'kit-e2e' }),
 )

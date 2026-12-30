@@ -11,7 +11,7 @@ service, a 429.
   name in `headers`, and the CORS preflight of the matching calls gets a 204. A cross-origin app
   (an API on another host) can then read the fault's body and headers, for example
   `www-authenticate`, as from a real server. A preflight does not count as a call.
-- **Error guard:** each guard that watches the page's context (`errorGuardFixture()`) gets the
+- **Error guard:** each guard that watches the page's context (`errorGuardTest()`) gets the
   faulted responses as expected errors: a 5xx fault and the browser's console echo of it
   ("Failed to load resource") do not fail the test. Only the faulted calls are expected; a 5xx
   from the server after the fault still fails it.

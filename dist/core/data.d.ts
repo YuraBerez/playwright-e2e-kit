@@ -1,3 +1,5 @@
+import type { TestInfo } from '@playwright/test';
+import type { NoDeps, Use, WorkerFixture } from './fixture-types.js';
 /**
  * Data layer: test state is set up through a back door (an HTTP test-data API, a database seed),
  * not through the UI, and is removed after the test. An app implements `ResourceFactory` for each
@@ -28,4 +30,23 @@ export declare class CleanupRegistry {
 }
 /** Readable report of cleanup failures. */
 export declare function formatCleanupFailures(failures: readonly CleanupFailure[]): string;
+/**
+ * A fixture function that creates a fresh resource, hands it to the test (or the worker) and
+ * destroys it at teardown, also when the test failed.
+ */
+export declare function resourceFixture<T>(factory: ResourceFactory<T>): ({ browserName: _browserName }: NoDeps, use: Use<T>) => Promise<void>;
+/** `resourceFixture` with `scope: 'worker'`: one resource per worker, shared by its tests. */
+export declare function workerResourceFixture<T>(factory: ResourceFactory<T>): WorkerFixture<T, NoDeps, {
+    scope: 'worker';
+}>;
+export interface CleanupFixtureOptions {
+    /**
+     * `throw` (default) fails the test when a cleanup task fails: the data it should remove is
+     * left behind. `warn` logs the failures and adds them to the report as a `cleanup-failure`
+     * annotation, and the test stays green.
+     */
+    onFailure?: 'warn' | 'throw';
+}
+/** A fixture function that gives the test a `CleanupRegistry` and runs it at teardown. */
+export declare function cleanupFixture(options?: CleanupFixtureOptions): ({ browserName: _browserName }: NoDeps, use: Use<CleanupRegistry>, testInfo?: TestInfo) => Promise<void>;
 //# sourceMappingURL=data.d.ts.map

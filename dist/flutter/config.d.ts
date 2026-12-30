@@ -1,5 +1,3 @@
-import type { PlaywrightTestConfig } from '@playwright/test';
-import { type E2EConfigOptions } from '../core/config.js';
 /** Attribute that Flutter web renders for `Semantics(identifier: …)`. */
 export declare const FLUTTER_TEST_ID_ATTRIBUTE = "flt-semantics-identifier";
 /**
@@ -8,5 +6,5 @@ export declare const FLUTTER_TEST_ID_ATTRIBUTE = "flt-semantics-identifier";
  * `Semantics(identifier:)`) and `appReady: flutterReady`. The app's `config.use` and `options`
  * still win. Apps that do not call it keep Playwright's default `data-testid`.
  */
-export declare function flutterConfig(config?: PlaywrightTestConfig, options?: E2EConfigOptions): PlaywrightTestConfig;
+export declare const flutterConfig: import("../core/config.js").PresetConfig;
 //# sourceMappingURL=config.d.ts.map

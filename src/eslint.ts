@@ -82,16 +82,27 @@ export function e2eLayerRules(options: E2ELayerRulesOptions = {}): Linter.Config
     selector: callOf(['goto']),
     message: 'No page.goto here: navigate with `<screen>.open()` (URLs belong to the page object).',
   }
+  // `page.x()`, `this.page.x()` and `locator.page().x()`.
   const ON_PAGE =
-    ":matches([callee.object.name='page'], [callee.object.object.type='ThisExpression'][callee.object.property.name='page'])"
+    ":matches([callee.object.name='page'], [callee.object.object.type='ThisExpression'][callee.object.property.name='page'], " +
+    "[callee.object.type='CallExpression'][callee.object.callee.property.name='page'])"
   const noPageSelectorMethods: Restriction = {
     selector: `CallExpression[callee.type='MemberExpression'][callee.property.name=/^(${alt(PAGE_SELECTOR_METHODS)})$/]${ON_PAGE}`,
     message: 'No raw Page selector/DOM APIs (page.click/fill/evaluate…): act through a page-object verb.',
   }
   const noPageInputDevices: Restriction = {
     selector:
-      "MemberExpression[property.name=/^(mouse|keyboard|touchscreen)$/]:matches([object.name='page'], [object.object.type='ThisExpression'][object.property.name='page'])",
+      "MemberExpression[property.name=/^(mouse|keyboard|touchscreen)$/]:matches([object.name='page'], [object.object.type='ThisExpression'][object.property.name='page'], " +
+      "[object.type='CallExpression'][object.callee.property.name='page'])",
     message: 'No page.mouse/keyboard/touchscreen here: coordinates and raw key events bypass the screens.',
+  }
+  // The rules above match `page` by name: a copy under another name (`const p = this.page`,
+  // `const { keyboard } = page`) would pass them, so the copy itself is an error.
+  const noPageAlias: Restriction = {
+    selector:
+      "VariableDeclarator:matches([init.name='page'], [init.type='MemberExpression'][init.object.type='ThisExpression'][init.property.name='page'], " +
+      "[init.type='CallExpression'][init.callee.property.name='page'])",
+    message: 'Do not copy `page` into another variable: the layer rules find `page` by its name. Use `page` / `this.page` directly.',
   }
   const noNavigationInComponents: Restriction = {
     selector: callOf(['goto']),
@@ -99,8 +110,11 @@ export function e2eLayerRules(options: E2ELayerRulesOptions = {}): Linter.Config
   }
   const expectOnlyIn = 'Import `expect` only in specs, screens (page objects), steps, fixtures and self-tests.'
   const upperLayers = ['**/steps', '**/steps/*', '**/fixtures', '**/fixtures/*', '**/data', '**/data/*']
+  // Every `no-restricted-syntax` list starts with these. In a flat config the last matching block
+  // replaces the rule with its own list, so each block must repeat them (test/eslint.test.ts checks it).
+  const common: Restriction[] = [noFixedWaits, knownTags, noPageAlias]
   const pageObjectSyntax: Restriction[] = [
-    noFixedWaits,
+    ...common,
     noPageSelectorMethods,
     noPageInputDevices,
     {
@@ -131,7 +145,7 @@ export function e2eLayerRules(options: E2ELayerRulesOptions = {}): Linter.Config
     {
       name: `${name}/all-no-fixed-waits`,
       files: [`${root}/**/*.ts`],
-      rules: { 'no-restricted-syntax': ['error', noFixedWaits, knownTags] },
+      rules: { 'no-restricted-syntax': ['error', ...common] },
     },
     {
       // Inverted: banned everywhere under the root, then re-allowed below for the listed layers, so
@@ -175,8 +189,7 @@ export function e2eLayerRules(options: E2ELayerRulesOptions = {}): Linter.Config
         ],
         'no-restricted-syntax': [
           'error',
-          noFixedWaits,
-          knownTags,
+          ...common,
           noNavigation,
           noPageSelectorMethods,
           noPageInputDevices,
@@ -218,9 +231,10 @@ export function e2eLayerRules(options: E2ELayerRulesOptions = {}): Linter.Config
         ],
         'no-restricted-syntax': [
           'error',
-          noFixedWaits,
+          ...common,
           noNavigation,
           noPageSelectorMethods,
+          noPageInputDevices,
           { selector: callOf(LOCATOR_APIS), message: 'No locators in steps: call a page-object verb or verify…().' },
         ],
       },

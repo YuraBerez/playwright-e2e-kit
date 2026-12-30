@@ -1,4 +1,4 @@
-import type { PlaywrightWorkerArgs } from '@playwright/test';
+import { type PlaywrightWorkerArgs, type PlaywrightWorkerOptions } from '@playwright/test';
 import type { TestFixture, WorkerFixture, WorkerOption } from '../core/fixture-types.js';
 import { type LightpandaServerOptions } from './server.js';
 /** Worker options of `lightpandaFixture()`. */
@@ -18,25 +18,33 @@ type Playwright = PlaywrightWorkerArgs['playwright'];
  */
 export declare function withLightpanda(playwright: Playwright, options: LightpandaServerOptions): Playwright;
 /**
- * The Lightpanda switch: the `lightpanda` and `lightpandaOptions` worker options, and an override
- * of the `playwright` worker fixture. Spread into
- * `test.extend<{}, LightpandaWorkerOptions>({ ...lightpandaFixture() })`; turn it on per project
- * with `use: { lightpanda: true }` (`lightpandaProjects()` does it for you).
+ * The fixtures of `lightpandaTest()`: the `lightpanda` and `lightpandaOptions` worker options, an
+ * override of the `playwright` worker fixture and the `@critical` guard.
  *
  * With `lightpanda: true`, `playwright.chromium.launch()` starts a `lightpanda serve` process and
  * connects to it over CDP. Playwright's own `browser` fixture calls it, so the kit does not copy
- * that fixture: each Playwright version keeps its own. One process for each worker: one Lightpanda
- * connection holds one browser context, and a worker runs one test at a time. With `false` the
- * `playwright` fixture is the real one, so the other projects see no change. A test tagged
- * `@critical` fails in a Lightpanda project: a critical scenario must run in a browser that renders.
+ * that fixture: each Playwright version keeps its own. That fixture calls `connect()` instead when
+ * `connectOptions` is set (a remote browser), so that combination throws: it would run the tests
+ * in the remote browser, not in Lightpanda. test/lightpanda-contract.test.ts checks the call on
+ * each Playwright version that CI runs.
  */
 export declare function lightpandaFixture(defaults?: LightpandaServerOptions): {
     lightpanda: WorkerOption<boolean>;
     lightpandaOptions: WorkerOption<LightpandaServerOptions>;
     playwright: WorkerFixture<typeof import("playwright-core"), {
         playwright: Playwright;
+        connectOptions: PlaywrightWorkerOptions["connectOptions"];
     } & LightpandaWorkerOptions>;
     lightpandaGuard: TestFixture<void, Pick<LightpandaWorkerOptions, "lightpanda">>;
 };
+/**
+ * The Lightpanda switch. Turn it on per project with `use: { lightpanda: true }`
+ * (`lightpandaProjects()` does it for you), and combine it with the other parts of the suite
+ * with `mergeTests()`. One `lightpanda serve` process for each worker: one Lightpanda connection
+ * holds one browser context, and a worker runs one test at a time. With `false` the `playwright`
+ * fixture is the real one, so the other projects see no change. A test tagged `@critical` fails
+ * in a Lightpanda project: a critical scenario must run in a browser that renders.
+ */
+export declare function lightpandaTest(defaults?: LightpandaServerOptions): import("@playwright/test").TestType<import("@playwright/test").PlaywrightTestArgs & import("@playwright/test").PlaywrightTestOptions & object, PlaywrightWorkerArgs & PlaywrightWorkerOptions & LightpandaWorkerOptions>;
 export {};
 //# sourceMappingURL=fixture.d.ts.map

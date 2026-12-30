@@ -1,12 +1,11 @@
+import { defineAppReady } from '../core/app-ready.js';
+import { withinTimeout as within } from '../core/text.js';
 import { attachComposeDiagnosis, diagnoseCompose, formatComposeDiagnosis } from './diagnose.js';
 /**
  * Selector of the accessibility root that Compose Multiplatform web (wasmJs) builds next to its
  * canvas, inside the viewport's open shadow root. Playwright CSS pierces open shadow roots.
  */
 export const COMPOSE_A11Y_ROOT = '#cmp_a11y_root';
-function within(timeout) {
-    return timeout === undefined ? 'within the default timeout' : `within ${timeout} ms`;
-}
 /**
  * App-ready hook for a Compose Multiplatform web (wasmJs) app. `ComposeViewport` creates the
  * canvas and an empty `#cmp_a11y_root` when the wasm module starts, and fills the root with one
@@ -18,9 +17,9 @@ function within(timeout) {
  * `isA11YEnabled = false` has no tree, and this hook fails with an error that says so.
  *
  * On a timeout it runs `diagnoseCompose(page)`, adds its summary to the error and attaches it to
- * the test as `compose-diagnosis.json`.
+ * the test as `compose-diagnosis.json`. `composeReady.with({ timeout })` sets the timeout.
  */
-export const composeReady = async (page, options = {}) => {
+export const composeReady = defineAppReady(async (page, options = {}) => {
     try {
         await page.locator(`${COMPOSE_A11Y_ROOT} > *`).first().waitFor({ state: 'attached', timeout: options.timeout });
     }
@@ -44,9 +43,5 @@ export const composeReady = async (page, options = {}) => {
             cause,
         });
     }
-};
-/** `composeReady` with fixed options, as an `AppReady`. */
-export function composeReadyWith(options) {
-    return (page) => composeReady(page, options);
-}
+});
 //# sourceMappingURL=ready.js.map

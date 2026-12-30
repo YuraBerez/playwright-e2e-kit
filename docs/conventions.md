@@ -3,7 +3,7 @@
 ## Flakes
 
 - **Local:** no retries.
-- **CI** (`CI` is set), Playwright 1.66 or later: only an *infrastructure* failure is retried, up
+- **CI** (`CI` is set): only an *infrastructure* failure is retried, up
   to 3 times (`retryStrategy: 'deferred'`). The test error message must match one of
   `INFRA_RETRY_PATTERNS`: `Target crashed`, `Page crashed`,
   `Target page, context or browser has been closed`, `worker process exited unexpectedly`,
@@ -14,10 +14,9 @@
   An assertion failure or a timeout gets no retry and is red at once. `failOnFlakyTests` is off
   in this mode: a test that passes on an infrastructure retry is green, and the report still shows
   it as *flaky*. A host adds patterns with `extraInfraRetryPatterns`, changes the count with
-  `infraRetries`, or sets `infraRetries: false` for the older policy below.
-- **CI**, Playwright older than 1.66 (the kit runs on `>=1.50`; it reads the installed version):
-  one retry of any failure and `failOnFlakyTests`, so a test that passes only on retry makes the
-  run red, but the report shows it as *flaky*.
+  `infraRetries`, or sets `infraRetries: false` for the simple policy: one retry of any failure and
+  `failOnFlakyTests`, so a test that passes only on retry makes the run red, but the report still
+  shows it as *flaky*.
 - A host `retries`, `retryStrategy` or `failOnFlakyTests` in `defineE2EConfig()` replaces the kit value.
 - Playwright matches the pattern against the whole error message, with the code frame. Keep
   pattern text out of nearby test code.

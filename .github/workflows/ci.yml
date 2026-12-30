@@ -4,8 +4,11 @@
 #   every job must be green before a v* tag). The Compose fixture runs through the reusable
 #   workflow compose-e2e.yml that consumers use, so the kit tests its own template.
 #   The e2e jobs run the rendering projects only (E2E_ENGINE=playwright).
-# - e2e-lightpanda: the tests tagged @lightpanda of the DOM apps (React, Vue, Angular), in Lightpanda.
+# - e2e-lightpanda: the tests tagged @lightpanda of the DOM apps (tests/e2e/apps.ts), in Lightpanda.
 #   It runs in parallel with the e2e jobs and needs no Playwright browser download.
+# - playwright-latest: the unit tests (with the contract test of the Playwright internals that
+#   lightpandaTest() uses) and the React e2e run on the latest Playwright, not only on the pinned
+#   one: the peer range is open upwards.
 name: CI
 
 on:
@@ -66,7 +69,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            test/fixtures-apps/*/package-lock.json
+            tests/apps/*/package-lock.json
       - if: matrix.app == 'flutter'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -76,7 +79,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Installs and builds the fixture app outside the Playwright web-server timeout.
-      - run: node e2e/prepare-app.mjs ${{ matrix.app }}
+      - run: node tests/e2e/prepare-app.mjs ${{ matrix.app }}
       - run: npm run test:e2e
         env:
           E2E_PREBUILT: '1'
@@ -85,8 +88,8 @@ jobs:
         with:
           name: e2e-report-${{ matrix.app }}
           path: |
-            e2e/playwright-report/
-            e2e/test-results/
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
           retention-days: 7
 
   e2e-lightpanda:
@@ -94,7 +97,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      E2E_APP: react,vue,angular
+      # No E2E_APP: with E2E_ENGINE=lightpanda the config and prepare-app.mjs take the Lightpanda apps of tests/e2e/apps.ts.
       E2E_ENGINE: lightpanda
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,7 +107,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            test/fixtures-apps/*/package-lock.json
+            tests/apps/*/package-lock.json
       - run: npm ci
       - name: Install Lightpanda ${{ env.LIGHTPANDA_VERSION }}
         env:
@@ -116,10 +119,7 @@ jobs:
           chmod +x "$bin"
           "$bin" version
           echo "LIGHTPANDA_EXECUTABLE_PATH=$bin" >> "$GITHUB_ENV"
-      - run: |
-          node e2e/prepare-app.mjs react
-          node e2e/prepare-app.mjs vue
-          node e2e/prepare-app.mjs angular
+      - run: node tests/e2e/prepare-app.mjs
       - run: npm run test:e2e
         env:
           E2E_PREBUILT: '1'
@@ -128,8 +128,8 @@ jobs:
         with:
           name: e2e-report-lightpanda
           path: |
-            e2e/playwright-report/
-            e2e/test-results/
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
           retention-days: 7
 
   e2e-compose:
@@ -138,16 +138,50 @@ jobs:
     # the Node and JDK versions repeat NODE_VERSION and the template's JDK 21 default.
     uses: ./.github/workflows/compose-e2e.yml
     with:
-      gradle-dir: test/fixtures-apps/compose # the fixture is its own Gradle root
-      app-dir: test/fixtures-apps/compose
-      port: 4305
-      playwright-config: e2e/playwright.config.ts
+      gradle-dir: tests/apps/compose # the fixture is its own Gradle root
+      app-dir: tests/apps/compose
+      # No port: the tests take the URL from E2E_BASE_URL, so the template's default port is fine.
+      playwright-config: tests/e2e/playwright.config.ts
       # The compose projects of the config: Chromium and WebKit (compose, compose-webkit). Firefox is local only (E2E_COMPOSE_FIREFOX=1).
       playwright-project: compose*
       browsers: chromium webkit
-      report-dir: e2e/playwright-report
-      results-dir: e2e/test-results
+      report-dir: tests/e2e/playwright-report
+      results-dir: tests/e2e/test-results
       artifact-name: e2e-report-compose
       node-version: '24'
       java-version: '21'
       timeout-minutes: 20
+
+  playwright-latest:
+    name: playwright latest (unit, react)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_APP: react
+      E2E_ENGINE: playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/apps/*/package-lock.json
+      - run: npm ci
+      - run: npm install --no-save @playwright/test@latest
+      - run: npx playwright --version
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/e2e/prepare-app.mjs
+      - run: npm run test:e2e
+        env:
+          E2E_PREBUILT: '1'
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-playwright-latest
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          retention-days: 7

@@ -1,3 +1,4 @@
+import { isCenterInside, scrollArea } from '../canvas/scroll.js';
 import { COMPOSE_A11Y_ROOT } from './ready.js';
 const POLL_MS = 50;
 /** Pause between the touch events of a drag. Compose drops moves that come in the same few ms. */
@@ -6,11 +7,6 @@ const DRAG_MOVES = 5;
 /** Pointer id of the synthetic touch pointer. The mouse has id 0 or 1 in all browsers. */
 const DRAG_POINTER_ID = 4242;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-function centerInside(target, area) {
-    const cx = target.x + target.width / 2;
-    const cy = target.y + target.height / 2;
-    return cx >= area.x && cx <= area.x + area.width && cy >= area.y && cy <= area.y + area.height;
-}
 /** Axis and sign from the options. The shared `direction` option sets both. */
 export function scrollPlan(options) {
     const { direction, axis } = options;
@@ -99,26 +95,9 @@ export async function scrollComposeUntilVisible(page, locator, options = {}) {
     const mode = options.mode ?? 'wheel';
     const way = `${describeWay(axis, sign)}, ${mode}`;
     const where = options.within ? `in ${options.within}` : 'in the viewport';
-    const area = async () => {
-        if (options.within) {
-            const box = await options.within.boundingBox();
-            if (!box)
-                throw new Error(`composeScrollUntilVisible: the scrollable ${options.within} is not visible.`);
-            return box;
-        }
-        const size = page.viewportSize();
-        if (!size)
-            throw new Error('composeScrollUntilVisible: the page has no fixed viewport; pass `within`.');
-        return { x: 0, y: 0, ...size };
-    };
+    const area = () => scrollArea(page, options.within, 'composeScrollUntilVisible');
     // Re-queries the target each time: Compose replaces the nodes of a lazy list as it scrolls.
-    const onScreen = async (box) => {
-        const target = locator.first();
-        if (!(await target.isVisible()))
-            return false;
-        const targetBox = await target.boundingBox();
-        return !!targetBox && centerInside(targetBox, box);
-    };
+    const onScreen = (box) => isCenterInside(locator, box);
     let box = await area();
     if (await onScreen(box))
         return;

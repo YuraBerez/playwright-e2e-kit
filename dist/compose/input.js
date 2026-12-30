@@ -42,20 +42,17 @@ export async function composeTap(locator, options = {}) {
 }
 /** Taps the field and waits until Compose focuses its backing field. */
 async function focusField(locator, options) {
-    const page = locator.page();
     await composeTap(locator, options);
-    await page.waitForFunction((cls) => {
+    // One walk through the open shadow roots: the wait returns the field once it has the focus.
+    const handle = await locator.page().waitForFunction((cls) => {
         let active = document.activeElement;
         while (active?.shadowRoot?.activeElement)
             active = active.shadowRoot.activeElement;
-        return !!active?.classList.contains(cls);
+        if (!active?.classList.contains(cls))
+            return false;
+        return { multiline: active.tagName === 'TEXTAREA', inputMode: active.getAttribute('inputmode') ?? '' };
     }, COMPOSE_BACKING_FIELD_CLASS, { timeout: options.timeout });
-    return page.evaluate(() => {
-        let active = document.activeElement;
-        while (active?.shadowRoot?.activeElement)
-            active = active.shadowRoot.activeElement;
-        return { multiline: active?.tagName === 'TEXTAREA', inputMode: active?.getAttribute('inputmode') ?? '' };
-    });
+    return (await handle.jsonValue());
 }
 async function selectAllAndDelete(locator) {
     const keyboard = locator.page().keyboard;

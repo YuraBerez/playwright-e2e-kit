@@ -1,5 +1,4 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import type { AppReady } from '../core/app-ready.js';
 /**
  * Window property set by the first-frame init script: `false` once the listener is installed,
  * `true` after the `flutter-first-frame` event. `undefined` means the listener was not installed.
@@ -8,7 +7,7 @@ export declare const FLUTTER_FIRST_FRAME_FLAG = "__e2eKitFlutterFirstFrame";
 /**
  * Installs the `flutter-first-frame` listener on a page or a whole context. Call it **before**
  * navigation: a fast first frame fires before `goto` returns, and a listener added later misses
- * it. `flutterFixture()` and `FlutterScreen.open()` call it for you. A second call is a no-op.
+ * it. `flutterTest` and `FlutterScreen.open()` call it for you. A second call is a no-op.
  */
 export declare function installFlutterFirstFrameListener(target: Page | BrowserContext): Promise<void>;
 export interface FlutterReadyOptions {
@@ -24,12 +23,11 @@ export interface FlutterReadyOptions {
 export declare function enableFlutterSemantics(page: Page, options?: FlutterReadyOptions): Promise<void>;
 /**
  * App-ready hook for a Flutter web app: waits for the `flutter-first-frame` event, then turns on
- * the semantics tree (see `enableFlutterSemantics`).
+ * the semantics tree (see `enableFlutterSemantics`). `flutterReady.with({ timeout })` sets the
+ * timeout of each wait.
  *
- * Requires the first-frame listener before navigation (`flutterFixture()`, `FlutterScreen.open()`
- * or `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
+ * Requires the first-frame listener before navigation (`flutterTest`, `FlutterScreen.open()` or
+ * `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
  */
-export declare const flutterReady: (page: Page, options?: FlutterReadyOptions) => Promise<void>;
-/** `flutterReady` with fixed options, as an `AppReady`. */
-export declare function flutterReadyWith(options: FlutterReadyOptions): AppReady;
+export declare const flutterReady: import("../core/app-ready.js").AppReadyWithOptions<FlutterReadyOptions>;
 //# sourceMappingURL=ready.d.ts.map
