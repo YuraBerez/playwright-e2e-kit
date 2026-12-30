@@ -5,6 +5,14 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-30
+
+### Changed
+
+- The first version that CI publishes to npm, with trusted publishing (OIDC) and npm provenance:
+  npm shows the commit and the workflow run that built it. 2.0.0 was published by hand. The code
+  is the same as in 2.0.0.
+
 ## [2.0.0] - 2026-12-30
 
 ### Breaking
