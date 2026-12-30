@@ -23,7 +23,7 @@ name: e2e
 on: [pull_request]
 jobs:
   web:
-    uses: YuraBerez/playwright-e2e-kit/.github/workflows/compose-e2e.yml@v1.0.0
+    uses: YuraBerez/playwright-e2e-kit/.github/workflows/compose-e2e.yml@v2.0.0
     with:
       # Standard Compose Multiplatform layout: gradlew at the repository root, web module composeApp.
       gradle-dir: .                 # where gradlew is (the default)
@@ -36,7 +36,7 @@ jobs:
 
 ```ts
 // e2e/playwright.config.ts: the workflow serves the app, so no webServer here.
-import { composeConfig } from 'playwright-e2e-kit/compose'
+import { composeConfig } from '@yuraberez/playwright-e2e-kit/compose'
 
 export default composeConfig({ use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080/' } })
 ```

@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import type { AppReady } from '../core/app-ready.js'
+import { defineAppReady } from '../core/app-ready.js'
+import { withinTimeout as within } from '../core/text.js'
 
 /**
  * Window property set by the first-frame init script: `false` once the listener is installed,
@@ -31,7 +32,7 @@ const installed = new WeakSet<Page | BrowserContext>()
 /**
  * Installs the `flutter-first-frame` listener on a page or a whole context. Call it **before**
  * navigation: a fast first frame fires before `goto` returns, and a listener added later misses
- * it. `flutterFixture()` and `FlutterScreen.open()` call it for you. A second call is a no-op.
+ * it. `flutterTest` and `FlutterScreen.open()` call it for you. A second call is a no-op.
  */
 export async function installFlutterFirstFrameListener(target: Page | BrowserContext): Promise<void> {
   if (installed.has(target)) return
@@ -42,10 +43,6 @@ export async function installFlutterFirstFrameListener(target: Page | BrowserCon
 export interface FlutterReadyOptions {
   /** Timeout of each wait, in ms. Default: the page's default timeout. */
   timeout?: number
-}
-
-function within(timeout: number | undefined): string {
-  return timeout === undefined ? 'within the default timeout' : `within ${timeout} ms`
 }
 
 /**
@@ -74,17 +71,18 @@ export async function enableFlutterSemantics(page: Page, options: FlutterReadyOp
 
 /**
  * App-ready hook for a Flutter web app: waits for the `flutter-first-frame` event, then turns on
- * the semantics tree (see `enableFlutterSemantics`).
+ * the semantics tree (see `enableFlutterSemantics`). `flutterReady.with({ timeout })` sets the
+ * timeout of each wait.
  *
- * Requires the first-frame listener before navigation (`flutterFixture()`, `FlutterScreen.open()`
- * or `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
+ * Requires the first-frame listener before navigation (`flutterTest`, `FlutterScreen.open()` or
+ * `installFlutterFirstFrameListener()`); without it, it throws at once instead of waiting.
  */
-export const flutterReady = async (page: Page, options: FlutterReadyOptions = {}): Promise<void> => {
+export const flutterReady = defineAppReady<FlutterReadyOptions>(async (page, options = {}) => {
   const state = await page.evaluate((flag) => (window as unknown as Record<string, unknown>)[flag], FLUTTER_FIRST_FRAME_FLAG)
   if (state === undefined) {
     throw new Error(
       'flutterReady: the flutter-first-frame listener is not installed. Install it before navigation with ' +
-        'flutterFixture(), FlutterScreen.open() or installFlutterFirstFrameListener(page).',
+        'flutterTest, FlutterScreen.open() or installFlutterFirstFrameListener(page).',
     )
   }
   if (state !== true) {
@@ -103,9 +101,4 @@ export const flutterReady = async (page: Page, options: FlutterReadyOptions = {}
     }
   }
   await enableFlutterSemantics(page, options)
-}
-
-/** `flutterReady` with fixed options, as an `AppReady`. */
-export function flutterReadyWith(options: FlutterReadyOptions): AppReady {
-  return (page) => flutterReady(page, options)
-}
+})

@@ -5,6 +5,94 @@ Keep a Changelog, and the project follows Semantic Versioning. A change that bre
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+### Breaking
+
+- **The kit is on npm as `@yuraberez/playwright-e2e-kit`**, no longer a git dependency with a
+  committed `dist/`. Install it with `npm install --save-dev --save-exact
+  @yuraberez/playwright-e2e-kit`, remove `playwright-e2e-kit` from `package.json`, and change
+  each import from `'playwright-e2e-kit…'` to `'@yuraberez/playwright-e2e-kit…'`. CI publishes
+  each `v*` tag with trusted publishing and npm provenance.
+- **Fixtures are `test` parts for `mergeTests()`.** The functions that gave fixture objects to
+  spread into `test.extend({ … })` are removed. With a spread, the last key won, and an earlier
+  override of the same built-in fixture (`context`, `storageState`, `playwright`) was lost without
+  an error. Migration:
+
+  | 1.x | 2.0 |
+  |---|---|
+  | `base.extend(appReadyFixture())` | `appReadyTest` |
+  | `errorGuard: errorGuardFixture(o)` | `errorGuardTest(o)` |
+  | `cleanup: cleanupFixture(o)` | `cleanupTest(o)` |
+  | `user: resourceFixture(f)` | `resourceTest('user', f)` |
+  | `catalog: workerResourceFixture(f)` | `workerResourceTest('catalog', f)` |
+  | `...sessionPerWorker(o)` | `sessionPerWorkerTest(o)` |
+  | `...flutterFixture()` | `flutterTest` |
+  | `...composeFixture()` | `composeTest` |
+  | `...lightpandaFixture(o)` | `lightpandaTest(o)` |
+
+  `export const test = mergeTests(appReadyTest, errorGuardTest(), cleanupTest()).extend({ … })`.
+- **An `AppReady` hook is an object with `wait(page)`**, not a function. `appReadyOption()` is
+  removed: `test.use({ appReady: angularReady })` takes a hook as it is. Make your own with
+  `defineAppReady(async (page, options) => …)`. `flutterReadyWith(o)` and `composeReadyWith(o)`
+  are removed: use `flutterReady.with(o)` and `composeReady.with(o)`. A call `hook(page)` becomes
+  `hook.wait(page)`.
+- **A failed cleanup task fails the test.** The default of `cleanupTest({ onFailure })` is now
+  `'throw'`: data that a test leaves behind made later tests depend on it. `'warn'` logs the
+  failure and adds a `cleanup-failure` annotation to the report.
+- **`@playwright/test` peer range is `>=1.66.0`** (was `>=1.50.0`, which CI did not test). The
+  `playwrightVersion` option of `defineE2EConfig()` and the policy for Playwright before 1.66 are
+  removed; `infraRetries: false` still gives one retry of any failure and `failOnFlakyTests`.
+- **Smaller main entry.** No longer exported: `humanize`, `stepTitle`, `CSP_VIOLATION_SCRIPT`,
+  `errorGuardsOf`, `formatErrors`, `isAllowed`, `isBenignAbort`, `isClientErrorEcho`,
+  `formatCleanupFailures` and the fixture tuple types (`TestFixture`, `WorkerFixture`,
+  `TestOption`, `WorkerOption`, `Use`, `NoDeps`).
+- `playwright-e2e-kit/compose` no longer exports the generic `scrollUntilVisible` (it is the
+  Flutter one): use `composeScrollUntilVisible`.
+- `BaseSteps` wraps only `async` methods whose name does not start with `_` in a step. A
+  synchronous helper now keeps its return value (it gave a `Promise` before).
+- `lightpanda: true` together with `connectOptions` fails with an error. Before, the tests ran in
+  the remote browser and not in Lightpanda, without a sign.
+- The layer rules of `e2eLayerRules()` are stricter: a copy of the page in a variable
+  (`const p = this.page`, `locator.page()`) is not allowed anywhere under the root, and steps may
+  not use `page.mouse`/`keyboard`/`touchscreen`.
+
+### Added
+
+- `appReadyTest` registers the app-ready hook for the whole browser context:
+  `BaseScreen.open()` waits for it also on `context.newPage()` and on a popup.
+  `setAppReady()` takes a page or a context.
+- `BaseScreen.defaultReady`: the hook for the case that no hook is set.
+- `FlutterScreen.verifySemanticsOn()` and `ComposeScreen.verifyA11yTreeOn()`, so a screen does
+  not need the `locator` that the layer rules forbid.
+- `flutterConfig.use` and `composeConfig.use`, for one project of a config that has other apps.
+- `ErrorGuardOptions.settleTimeout` (default 500 ms): at teardown the guard waits for the requests
+  in flight before the check.
+- `escapeRegExp` in the main entry.
+
+### Fixed
+
+- The error guard result no longer depends on how fast a test ends (a fire-and-forget request
+  that failed just after the last `expect`).
+- `networkFault` with a status below 500 no longer registers an expected console error that never
+  comes.
+- `launchLightpanda()` starts again on another port when the port was taken between the check and
+  the start, and no longer takes the Lightpanda of another worker for its own. A watchdog stops
+  the Lightpanda process when the worker is killed (`SIGKILL`).
+- `focusField()` of the Compose input reads the field in one round trip.
+
+### Internal
+
+- The tests are in `tests/`: `tests/unit/` (vitest), `tests/apps/` (the fixture apps) and
+  `tests/e2e/` (the Playwright suite). The list of the fixture apps is in one file,
+  `tests/e2e/apps.ts`; the e2e static server is the one of `compose-e2e.yml`.
+- The kit's own e2e suite follows `e2eLayerRules()`; ESLint checks it.
+- `dist/` is not in git: `npm ci` builds it (the `prepare` script), and `check:dist` is removed.
+- CI runs the unit tests and the React e2e also on the latest Playwright, and a unit test checks
+  the part of Playwright's `browser` fixture that `lightpandaTest()` depends on.
+- Shared code of the Flutter and Compose adapters is in one place (timeouts, scroll helpers,
+  config presets, the screen wait).
+
 ## [1.0.0] - 2026-12-13
 
 ### Breaking

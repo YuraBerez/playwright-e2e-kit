@@ -1,10 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { getAppReady } from './app-ready.js'
-
-/** Escapes every RegExp metacharacter in `text`, so it matches literally. */
-export function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
+import { getAppReady, type AppReady } from './app-ready.js'
+import { escapeRegExp } from './text.js'
 
 /**
  * Base class of a reusable UI piece (dialog, table, header). A component has no route: it is
@@ -21,7 +17,7 @@ export abstract class BaseComponent {
  *
  * `open()` only navigates: a route guard may redirect, so callers check what actually opened with
  * `verifyShown()` / `verifyUrl()`. After `open()` and `reload()` it awaits the app-ready hook, if
- * one is set (see `appReadyFixture`). With no hook it does nothing more.
+ * one is set (see `appReadyTest`). With no hook it does nothing more.
  */
 export abstract class BaseScreen extends BaseComponent {
   /** Path of the screen, relative to the configured `baseURL`. */
@@ -37,9 +33,15 @@ export abstract class BaseScreen extends BaseComponent {
     await this.waitReady()
   }
 
-  /** Override for one screen that needs its own readiness. The default runs the page's hook. */
+  /**
+   * The hook that `waitReady()` runs when the page has none (see `appReadyTest`). `undefined` (the
+   * default): no wait. `FlutterScreen` and `ComposeScreen` set their own.
+   */
+  protected readonly defaultReady: AppReady | undefined = undefined
+
+  /** Override for one screen that needs its own readiness. The default runs the page's hook, else `defaultReady`. */
   protected async waitReady(): Promise<void> {
-    await getAppReady(this.page)?.(this.page)
+    await (getAppReady(this.page) ?? this.defaultReady)?.wait(this.page)
   }
 
   /** The browser is at this screen's URL (a guard did not redirect elsewhere). */

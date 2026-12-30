@@ -1,5 +1,6 @@
 import type { BrowserContext, Page, Request, Route } from '@playwright/test'
 import { errorGuardsOf } from './error-guard.js'
+import { escapeRegExp } from './text.js'
 
 /** URL matcher, as for `page.route()`: a glob string, a RegExp or a predicate. */
 export type NetworkFaultUrl = string | RegExp | ((url: URL) => boolean)
@@ -55,10 +56,6 @@ function isPreflight(request: Request): boolean {
   return request.method() === 'OPTIONS' && request.headers()['access-control-request-method'] !== undefined
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 /**
  * Answers the next `times` calls that match `url` with `status` (for example a 401 for a
  * token-refresh test), then lets the calls go to the server again. With `cors` (the default) it
@@ -111,8 +108,9 @@ export async function networkFault(target: Page | BrowserContext, options: Netwo
       if (options.status >= guard.minStatus) {
         guard.expect({ kind: 'response5xx', message: `${request.method()} ${request.url()} -> ${options.status}`, reason, times: 1 })
       }
-      // The browser's console echo of a failed response; its location is the request URL.
-      guard.expect({ kind: 'console', message: exact, reason, times: 1 })
+      // The browser's console echo of a failed response; its location is the request URL. The
+      // guard drops the echo of a 4xx itself (isClientErrorEcho), and a status below 400 has none.
+      if (options.status >= 500) guard.expect({ kind: 'console', message: exact, reason, times: 1 })
     }
     const headers = {
       ...(contentType ? { 'content-type': contentType } : {}),

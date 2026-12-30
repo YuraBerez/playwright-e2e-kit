@@ -1,4 +1,5 @@
-import type { BrowserContext, ConsoleMessage, Response } from '@playwright/test'
+import type { BrowserContext, ConsoleMessage, Request, Response } from '@playwright/test'
+import type { TestFixture, Use } from './fixture-types.js'
 
 /** The collector that reported an error. */
 export type ErrorKind = 'pageerror' | 'console' | 'response5xx' | 'requestfailed'
@@ -40,6 +41,13 @@ export interface ErrorGuardOptions {
    * so negative tests (401, 409, 400) stay green.
    */
   minStatus?: number
+  /**
+   * How long the fixture waits at teardown for the requests still in flight, in ms, before it
+   * checks: a 5xx or a failure of a request that the app sent just before the test ended is then
+   * reported every time, not only when it is fast enough. Default 500. A request that never ends
+   * (a stream, a long poll) makes each test wait this long; set 0 to turn the wait off.
+   */
+  settleTimeout?: number
 }
 
 /**
@@ -105,6 +113,8 @@ export class ErrorGuard {
   private readonly errors: CollectedError[] = []
   private readonly allow: readonly AllowedError[]
   private readonly expected: { entry: AllowedError; left: number }[] = []
+  private readonly inFlight = new Set<Request>()
+  private readonly idle: (() => void)[] = []
   /** Responses with a status from this value on are reported (`response5xx`). */
   readonly minStatus: number
 
@@ -139,7 +149,12 @@ export class ErrorGuard {
       if (isClientErrorEcho(text)) return
       this.add({ kind: 'console', text, url: msg.location().url || msg.page()?.url() || '' })
     })
+    context.on('request', (request) => {
+      this.inFlight.add(request)
+    })
+    context.on('requestfinished', (request) => this.done(request))
     context.on('requestfailed', (request) => {
+      this.done(request)
       const failure = request.failure()?.errorText ?? 'unknown failure'
       // Every failure but a self-cancelled request (refused, DNS, CORS, reset) means the app could not reach its server.
       if (isBenignAbort(failure, browserName)) return
@@ -153,6 +168,25 @@ export class ErrorGuard {
         url: response.url(),
       })
     })
+  }
+
+  private done(request: Request): void {
+    this.inFlight.delete(request)
+    if (this.inFlight.size === 0) for (const resolve of this.idle.splice(0)) resolve()
+  }
+
+  /**
+   * Waits until no request of the watched contexts is in flight, or `timeout` ms. Their responses
+   * and failures are collected when it returns. Never throws.
+   */
+  async settle(timeout: number): Promise<void> {
+    if (this.inFlight.size === 0 || timeout <= 0) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    await Promise.race([
+      new Promise<void>((resolve) => this.idle.push(resolve)),
+      new Promise<void>((resolve) => (timer = setTimeout(resolve, timeout))),
+    ])
+    clearTimeout(timer)
   }
 
   /**
@@ -180,4 +214,22 @@ export class ErrorGuard {
     if (this.errors.length === 0) return
     throw new Error(formatErrors(this.errors))
   }
+}
+
+/**
+ * The error guard as an auto fixture function: it watches the test's browser context and fails the
+ * test at teardown, after the requests in flight settled (`settleTimeout`). Watch extra contexts
+ * with `errorGuard.watch(context)`.
+ */
+export function errorGuardFixture(options: ErrorGuardOptions = {}): TestFixture<ErrorGuard, { context: BrowserContext }, { auto: true }> {
+  return [
+    async ({ context }: { context: BrowserContext }, use: Use<ErrorGuard>): Promise<void> => {
+      const guard = new ErrorGuard(options)
+      await guard.watch(context)
+      await use(guard)
+      await guard.settle(options.settleTimeout ?? 500)
+      guard.assertClean()
+    },
+    { auto: true },
+  ]
 }

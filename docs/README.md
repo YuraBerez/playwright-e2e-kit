@@ -18,14 +18,14 @@ These guides hold the detail.
 - [Error guard](error-guard.md): browser errors that fail a test, allow lists.
 - [Network faults](network-fault.md): `networkFault`, expected errors.
 - [Accessibility](accessibility.md): `A11ySteps` and exclusions.
-- [Lightpanda](lightpanda.md): `playwright-e2e-kit/lightpanda`, the tests that need no renderer,
+- [Lightpanda](lightpanda.md): `@yuraberez/playwright-e2e-kit/lightpanda`, the tests that need no renderer,
   and the two CI jobs.
 
 ## Frameworks
 
 - [Framework matrix](framework-matrix.md): what each framework gets by default.
-- [Flutter web](flutter-web.md): `playwright-e2e-kit/flutter`.
-- [Compose Multiplatform web](compose-web.md): `playwright-e2e-kit/compose`, troubleshooting.
+- [Flutter web](flutter-web.md): `@yuraberez/playwright-e2e-kit/flutter`.
+- [Compose Multiplatform web](compose-web.md): `@yuraberez/playwright-e2e-kit/compose`, troubleshooting.
 - [Compose MP web in CI](ci.md): the reusable GitHub Actions workflow.
 
 ## Working on the kit

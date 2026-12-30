@@ -31,6 +31,7 @@ export const ALLOWED_HOSTS = [
   'opensource.org',
   'registry.npmjs.org',
   'www.npmjs.com',
+  'docs.npmjs.com',
   'nodejs.org',
   'vitest.dev',
   'www.gstatic.com',

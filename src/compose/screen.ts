@@ -1,5 +1,5 @@
-import type { Locator } from '@playwright/test'
-import { getAppReady } from '../core/app-ready.js'
+import { expect, type Locator } from '@playwright/test'
+import type { AppReady } from '../core/app-ready.js'
 import {
   composeClear,
   composeReadText,
@@ -10,19 +10,22 @@ import {
   type ComposeTypeOptions,
 } from './input.js'
 import { scrollComposeUntilVisible, type ComposeScrollOptions } from './scroll.js'
-import { composeReady } from './ready.js'
+import { COMPOSE_A11Y_ROOT, composeReady } from './ready.js'
 import { BaseScreen } from '../core/screen.js'
 
 /**
  * `BaseScreen` for a Compose Multiplatform web (wasmJs) app. `open()` / `reload()` wait with the
  * page's app-ready hook, or with `composeReady` when none is set. Subclasses keep their locators
  * `private`, as for `BaseScreen`, and use `tap()` / `typeText()` / `clearText()` / `readText()`
- * (a plain `click()` / `fill()` does not reach the canvas) and `scrollUntilVisible()` for items of
- * a lazy list.
+ * (a plain `click()` / `fill()` does not reach the canvas), `scrollUntilVisible()` for items of
+ * a lazy list and `verifyA11yTreeOn()` to check the accessibility tree.
  */
 export abstract class ComposeScreen extends BaseScreen {
-  protected override async waitReady(): Promise<void> {
-    await (getAppReady(this.page) ?? composeReady)(this.page)
+  protected override readonly defaultReady: AppReady = composeReady
+
+  /** The Compose accessibility tree has nodes: `getByRole` and `getByTestId` see the widgets. */
+  protected async verifyA11yTreeOn(): Promise<void> {
+    await expect(this.page.locator(`${COMPOSE_A11Y_ROOT} > *`).first()).toBeAttached()
   }
 
   /** Clicks a Compose node through the canvas. See `composeTap`. */

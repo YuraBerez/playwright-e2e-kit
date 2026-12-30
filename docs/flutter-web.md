@@ -1,6 +1,6 @@
-# Flutter web (`playwright-e2e-kit/flutter`)
+# Flutter web (`@yuraberez/playwright-e2e-kit/flutter`)
 
-Opt-in. An app that does not import `playwright-e2e-kit/flutter` sees no change: the default
+Opt-in. An app that does not import `@yuraberez/playwright-e2e-kit/flutter` sees no change: the default
 `testIdAttribute` stays `data-testid`, and `BaseScreen` adds no wait. The main entry point never
 imports the Flutter modules (a test checks it). See the [framework matrix](framework-matrix.md) for
 what is on by default.
@@ -22,24 +22,24 @@ a suite: app setup, config and fixtures, locators, waits, screens, then limits.
 
 ```ts
 // playwright.config.ts
-import { flutterConfig } from 'playwright-e2e-kit/flutter'
+import { flutterConfig } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export default flutterConfig({ testDir: './e2e', use: { baseURL: 'http://localhost:8080' } })
 
 // fixtures/app.ts
-import { test as base } from '@playwright/test'
-import { errorGuardFixture, type AppReady, type ErrorGuard } from 'playwright-e2e-kit'
-import { flutterErrorAllowList, flutterFixture } from 'playwright-e2e-kit/flutter'
+import { mergeTests } from '@playwright/test'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { flutterErrorAllowList, flutterTest } from '@yuraberez/playwright-e2e-kit/flutter'
 
-export const test = base.extend<{ appReady: AppReady | undefined; errorGuard: ErrorGuard }>({
-  ...flutterFixture(), // instead of appReadyFixture()
-  errorGuard: errorGuardFixture({ allow: flutterErrorAllowList }),
-})
+export const test = mergeTests(
+  flutterTest, // instead of appReadyTest
+  errorGuardTest({ allow: flutterErrorAllowList }),
+)
 ```
 
 - **`flutterConfig(config, options)`** is `defineE2EConfig()` plus `use.testIdAttribute:
   'flt-semantics-identifier'` and `appReady: flutterReady`. The app's `use` and `options` win.
-- **`flutterFixture()`** replaces `appReadyFixture()`: the `appReady` option defaults to
+- **`flutterTest`** replaces `appReadyTest` in `mergeTests()`: the `appReady` option defaults to
   `flutterReady`, and the context gets the first-frame listener (see "Waits").
 
 ## 3. Locators: what the app exposes
@@ -75,11 +75,11 @@ sets `testIdAttribute`.
 ## 4. Waits
 
 `flutterReady` (an `AppReady`) waits for the `flutter-first-frame` window event, then turns on the
-semantics tree. `flutterReadyWith({ timeout })` sets the timeout of each wait. A timeout gives an
+semantics tree. `flutterReady.with({ timeout })` sets the timeout of each wait. A timeout gives an
 error that tells which step failed.
 
 **The first-frame listener must be in place before navigation.** A fast first frame fires before
-`goto` returns. `flutterFixture()` adds the listener to the context with `addInitScript`, and
+`goto` returns. `flutterTest` adds the listener to the context with `addInitScript`, and
 `FlutterScreen.open()` adds it to the page. Elsewhere, call `installFlutterFirstFrameListener(page)`
 before the first `goto`. Without it, `flutterReady` fails at once with an error that says so; it
 does not wait for a timeout. Do not wait for `networkidle`: a Flutter app never settles. Wait for
@@ -89,7 +89,7 @@ a locator or an `expect`.
 
 ```ts
 // screens/list.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class ListScreen extends FlutterScreen {
   readonly path = '/#/list'
@@ -133,7 +133,7 @@ has it as a protected method.
 ```ts
 // steps/a11y.steps.ts
 import type { Page } from '@playwright/test'
-import { A11ySteps, type A11yExclusion } from 'playwright-e2e-kit/a11y'
+import { A11ySteps, type A11yExclusion } from '@yuraberez/playwright-e2e-kit/a11y'
 
 const exclusions: A11yExclusion[] = [
   {
@@ -178,7 +178,7 @@ node that wraps it (`getByTestId(…)`); the kit finds the `<input>` inside.
 
 ```ts
 // screens/login.screen.ts
-import { FlutterScreen } from 'playwright-e2e-kit/flutter'
+import { FlutterScreen } from '@yuraberez/playwright-e2e-kit/flutter'
 
 export class LoginScreen extends FlutterScreen {
   readonly path = '/#/login'

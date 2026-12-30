@@ -2,7 +2,7 @@
 
 ```ts
 // eslint.config.ts
-import { e2eLayerRules } from 'playwright-e2e-kit/eslint'
+import { e2eLayerRules } from '@yuraberez/playwright-e2e-kit/eslint'
 
 export default [
   // …the app's own config, with a TypeScript parser for *.ts…
@@ -16,10 +16,11 @@ plugin is necessary.
 | Where | Not allowed |
 |---|---|
 | all of `<root>/` | a `tag` (in `test()` or `test.describe()` details) that is not in `KIT_TAGS` or the `tags` option |
+| all of `<root>/` | a copy of the page in a variable (`const p = this.page`, `locator.page()`): the rules check calls on `page` by name, so a copy would bypass them |
 | all of `<root>/` | importing `expect` from `@playwright/test` or from the fixtures, **except** in `specs/`, `screens/`, `steps/`, `fixtures/`, `self-tests/` (a new directory is guarded by default); `waitForTimeout` |
 | `<root>/**/*.spec.ts` | `page.goto`; all locator calls (`locator`, `getBy*`, `$`…); the raw `page`; `page.mouse`/`keyboard`/`touchscreen`; imports from `screens` or `data` |
 | `<root>/screens/**` | CSS/XPath/`locator`/`getByPlaceholder`/`getByAltText`/`getByTitle`; `page.evaluate`, `page.click(...)`-style calls and input devices; `filter({ has })`; `goto` outside routed screens (`screens/*.ts`); imports from steps, fixtures or data |
-| `<root>/steps/**` | all locator calls; selector-taking `page.*` calls; `page.goto`; imports from specs or `data` |
+| `<root>/steps/**` | all locator calls; selector-taking `page.*` calls; `page.goto`; `page.mouse`/`keyboard`/`touchscreen`; imports from specs or `data` |
 | `tsc` | reading a page object's `private` locator from outside the class |
 
 Unused arguments with a leading underscore (`{ browserName: _browserName }`, used in fixtures to

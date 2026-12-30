@@ -1,6 +1,6 @@
 # Lightpanda
 
-`playwright-e2e-kit/lightpanda` runs a part of the suite in
+`@yuraberez/playwright-e2e-kit/lightpanda` runs a part of the suite in
 [Lightpanda](https://lightpanda.io), a headless browser without layout and paint. Lightpanda
 starts faster and uses less memory than Chromium. Playwright controls it through CDP
 (`chromium.connectOverCDP`), so screens, steps and specs do not change.
@@ -39,8 +39,8 @@ nightly build, so do not use it in CI.
 ```ts
 // playwright.config.ts
 import { devices } from '@playwright/test'
-import { defineE2EConfig } from 'playwright-e2e-kit/config'
-import { lightpandaProjects, selectEngine } from 'playwright-e2e-kit/lightpanda'
+import { defineE2EConfig } from '@yuraberez/playwright-e2e-kit/config'
+import { lightpandaProjects, selectEngine } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
 export default defineE2EConfig({
   testDir: './e2e',
@@ -64,23 +64,24 @@ as it is. Options: `tag` (default `/@lightpanda/`), `name` and `use`.
 projects with `use.lightpanda: true`, `playwright` keeps all others. Without `E2E_ENGINE` it keeps
 all projects, so a local run gives both groups.
 
-`lightpandaFixture()` adds the `lightpanda` and `lightpandaOptions` worker options and overrides
+`lightpandaTest()` adds the `lightpanda` and `lightpandaOptions` worker options and overrides
 the `playwright` worker fixture. With `use.lightpanda: true`, `playwright.chromium.launch()`
 starts Lightpanda and connects to it. Playwright's own `browser` fixture calls this function, so
 the kit does not copy that fixture, and each Playwright version keeps its own. With `false` (the
-default) the `playwright` fixture is the real one, so the rendering projects do not change. Add
-it to the `test` of the suite:
+default) the `playwright` fixture is the real one, so the rendering projects do not change.
+A project with `connectOptions` (a remote browser, a grid) connects instead of launching, so it
+cannot use Lightpanda: `lightpanda: true` together with `connectOptions` fails with an error, it
+does not run the tests in another browser. The kit's unit tests check the part of Playwright's
+`browser` fixture that this depends on, on each Playwright version of CI. Add it to the `test` of
+the suite:
 
 ```ts
 // e2e/fixtures/app.ts
-import { expect, test as base } from '@playwright/test'
-import { errorGuardFixture, type ErrorGuard } from 'playwright-e2e-kit'
-import { lightpandaFixture, type LightpandaWorkerOptions } from 'playwright-e2e-kit/lightpanda'
+import { expect, mergeTests } from '@playwright/test'
+import { errorGuardTest } from '@yuraberez/playwright-e2e-kit'
+import { lightpandaTest } from '@yuraberez/playwright-e2e-kit/lightpanda'
 
-export const test = base.extend<{ errorGuard: ErrorGuard }, LightpandaWorkerOptions>({
-  ...lightpandaFixture(),
-  errorGuard: errorGuardFixture(),
-})
+export const test = mergeTests(lightpandaTest(), errorGuardTest())
 
 // e2e/specs/sign-in.spec.ts: a negative path, no pixels. It runs in Lightpanda.
 test('shows an error for a wrong password', { tag: '@lightpanda' }, async ({ page }) => {
@@ -91,7 +92,7 @@ test('shows an error for a wrong password', { tag: '@lightpanda' }, async ({ pag
 })
 ```
 
-`lightpandaFixture({ args, executablePath, startTimeout })` sets the options of each
+`lightpandaTest({ args, executablePath, startTimeout })` sets the options of each
 `lightpanda serve` process. The `lightpandaOptions` worker option changes them for one project.
 The kit always adds `--cdp-allow-timezone-override`, so the pinned `timezoneId` (`UTC`) applies.
 
