@@ -1,0 +1,2 @@
+# Built output of src/ (npm run build). Collapsed in GitHub diffs; check:dist keeps it equal to the sources.
+dist/** linguist-generated=true
