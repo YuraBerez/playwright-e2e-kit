@@ -64,6 +64,8 @@ describe('selectEngine', () => {
   const names = (engine?: string) => selectEngine(projects, engine).map((p) => p.name)
 
   it('keeps the projects of one engine, by use.lightpanda, not by name', () => {
+    // No engine from the environment of the run (a CI job can set E2E_ENGINE).
+    vi.stubEnv('E2E_ENGINE', undefined as never)
     expect(names('lightpanda')).toEqual(['web-lightpanda'])
     expect(names('playwright')).toEqual(['web', 'flutter', 'raw'])
     expect(names(undefined)).toEqual(['web', 'web-lightpanda', 'flutter', 'raw'])

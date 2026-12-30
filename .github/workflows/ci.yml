@@ -156,9 +156,6 @@ jobs:
     name: playwright latest (unit, react)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      E2E_APP: react
-      E2E_ENGINE: playwright
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -173,9 +170,12 @@ jobs:
       - run: npx playwright --version
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: node tests/e2e/prepare-app.mjs
+      # The e2e variables only for the e2e steps: the unit tests must not see them.
+      - run: node tests/e2e/prepare-app.mjs react
       - run: npm run test:e2e
         env:
+          E2E_APP: react
+          E2E_ENGINE: playwright
           E2E_PREBUILT: '1'
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
